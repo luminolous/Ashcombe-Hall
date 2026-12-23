@@ -1,0 +1,348 @@
+.menu-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+/* The 3D Foyer shows through, darkened (more on the right, behind the buttons). */
+.menu-shade {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+.menu-screen {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    display: none;
+}
+
+.menu-screen.shown {
+    display: flex;
+}
+
+.centred {
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Title ---------- */
+.title-screen {
+    flex-direction: row;
+}
+
+.logo-col {
+    flex-grow: 1.15;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo {
+    width: 800px;
+    height: 690px;
+    background-image: url("project://database/Assets/Logo%20Ashcombe/Ashcombe%20Hall%20Haunted%20Mansion%20Sticker.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.menu-col {
+    flex-grow: 0.85;
+    align-items: center;
+    justify-content: center;
+    padding-right: 80px;
+}
+
+.menu-panel {
+    width: 500px;
+    padding: 48px 70px;
+    align-items: stretch;
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+.menu-button {
+    height: 70px;
+    font-size: 30px;
+}
+
+.menu-tagline {
+    margin-top: 22px;
+}
+
+/* ---------- Shared screen parts ---------- */
+.screen-title {
+    font-size: 72px;
+}
+
+.screen-back {
+    align-self: center;
+    margin-top: 26px;
+}
+
+/* ---------- Difficulty ---------- */
+.difficulty-panel {
+    width: 1320px;
+    padding: 40px 60px 36px 60px;
+}
+
+.difficulty-options {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 8px;
+}
+
+.difficulty-card {
+    width: 370px;
+    align-items: center;
+}
+
+.difficulty-button {
+    width: 330px;
+}
+
+.difficulty-desc {
+    margin-top: 14px;
+    font-size: 20px;
+    color: var(--bone-dim);
+    white-space: normal;
+    -unity-text-align: upper-center;
+}
+
+.difficulty-last .difficulty-desc {
+    color: var(--bone);
+}
+
+/* ---------- How to play ---------- */
+.howto-panel {
+    width: 1500px;
+    padding: 40px 70px 36px 70px;
+}
+
+.howto-columns {
+    flex-direction: row;
+}
+
+.howto-col {
+    flex-grow: 1;
+    flex-basis: 0;
+    padding: 0 22px;
+}
+
+.howto-col-right {
+    border-left-width: 1px;
+    border-color: rgba(169, 13, 1, 0.6);
+}
+
+.howto-heading {
+    font-size: 32px;
+    color: var(--red-bright);
+    margin-bottom: 12px;
+}
+
+.howto-keys-art {
+    width: 210px;
+    height: 157px;
+    align-self: center;
+    margin-bottom: 10px;
+    background-image: url("project://database/Assets/Logo%20Ashcombe/Minimalist%20WASD%20Keycap%20Icon.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.howto-key-row {
+    flex-direction: row;
+    margin: 3px 0;
+}
+
+.howto-key {
+    width: 190px;
+    font-size: 22px;
+    color: rgb(225, 190, 130);
+    -unity-text-align: middle-right;
+    padding-right: 20px;
+}
+
+.howto-action {
+    flex-grow: 1;
+    font-size: 22px;
+    color: var(--bone);
+}
+
+.howto-tip {
+    font-size: 22px;
+    white-space: normal;
+    margin: 6px 0;
+    color: var(--bone);
+}
+
+.howto-tip-mark {
+    color: var(--red-bright);
+}
+
+/* ---------- Endings gallery ---------- */
+.endings-panel {
+    width: 1440px;
+    padding: 40px 60px 36px 60px;
+}
+
+.endings-count {
+    font-size: 24px;
+}
+
+.endings-cards {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.ending-card {
+    width: 400px;
+    height: 400px;
+    padding: 34px 30px;
+    align-items: center;
+    justify-content: center;
+}
+
+.ending-card-title {
+    font-size: 52px;
+    margin-bottom: 8px;
+}
+
+.ending-card-subtitle {
+    font-size: 22px;
+    margin-bottom: 18px;
+    white-space: normal;
+}
+
+.ending-card-caption {
+    font-size: 19px;
+    color: var(--bone-dim);
+    -unity-font-style: italic;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.ending-card-art {
+    width: 330px;
+    height: 220px;
+    margin-bottom: 12px;
+    -unity-background-scale-mode: scale-and-crop;
+    border-width: 1px;
+    border-color: var(--red);
+}
+
+.ending-card-difficulty {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.ending-card.locked .ending-card-title {
+    color: var(--grey);
+}
+
+/* ---------- Intro ---------- */
+.intro-screen {
+    background-color: rgba(0, 0, 0, 0.88);
+    align-items: center;
+    justify-content: center;
+}
+
+.intro-page {
+    position: absolute;
+    left: 360px; right: 360px; top: 0; bottom: 0;
+    justify-content: center;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.9s;
+}
+
+.intro-page.shown {
+    opacity: 1;
+}
+
+.intro-place {
+    font-size: 26px;
+    color: var(--bone-dim);
+    -unity-font-style: italic;
+    margin-bottom: 24px;
+}
+
+.intro-letter {
+    font-size: 34px;
+    white-space: normal;
+    color: var(--bone);
+}
+
+.intro-sign {
+    font-size: 32px;
+    margin-top: 26px;
+    -unity-text-align: middle-right;
+    color: var(--bone);
+    -unity-font-style: italic;
+}
+
+.intro-narration {
+    font-size: 40px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: var(--bone);
+}
+
+.intro-objective {
+    font-size: 70px;
+    white-space: normal;
+}
+
+.intro-hint {
+    position: absolute;
+    bottom: 50px;
+    left: 0; right: 0;
+    -unity-text-align: middle-center;
+}
+
+/* ---------- Loading ---------- */
+.loading-screen {
+    background-color: rgb(5, 3, 3);
+    align-items: center;
+    justify-content: center;
+}
+
+.loading-logo {
+    width: 460px;
+    height: 400px;
+    margin-bottom: 0;
+}
+
+.loading-bar {
+    width: 620px;
+    height: 16px;
+    background-color: var(--black);
+    border-width: 2px;
+    border-color: var(--grey-dark);
+}
+
+.loading-fill {
+    height: 100%;
+    width: 0%;
+    background-color: var(--red);
+}
+
+.loading-text {
+    margin-top: 18px;
+}
+
+.menu-fade {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(0, 0, 0);
+    opacity: 0;
+}
+
+/* "Midnight Adieu" under the logo (owner, 2026-10-26: the game is "Ashcombe Hall: Midnight Adieu", logo unchanged). */
+.game-subtitle {
+    font-size: 64px;
+    margin-top: -40px;
+    letter-spacing: 2px;
+}
+
+.loading-subtitle {
+    font-size: 44px;
+    margin-top: -36px;
+    margin-bottom: 34px;
+}

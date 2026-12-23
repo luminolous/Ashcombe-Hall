@@ -1,0 +1,158 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="GameHUD.uss" />
+    <ui:Template name="Settings" src="SettingsPanel.uxml" />
+    <ui:VisualElement name="hud-root" class="ah hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="damage-flash" class="flash flash-damage" picking-mode="Ignore" />
+        <ui:VisualElement name="heal-flash" class="flash flash-heal" picking-mode="Ignore" />
+        <ui:VisualElement name="bars" class="bars" picking-mode="Ignore">
+            <ui:VisualElement name="light-row" class="bar-row light-row" picking-mode="Ignore">
+                <ui:Label text="LIGHT" class="bar-label" picking-mode="Ignore" />
+                <ui:VisualElement class="bar bar-thin" picking-mode="Ignore">
+                    <ui:VisualElement name="light-fill" class="bar-fill light-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="bar-row" picking-mode="Ignore">
+                <ui:Label text="HP" class="bar-label" picking-mode="Ignore" />
+                <ui:VisualElement class="bar" picking-mode="Ignore">
+                    <ui:VisualElement name="hp-fill" class="bar-fill hp-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+                <ui:Label name="hp-value" text="100" class="bar-value" picking-mode="Ignore" />
+                <ui:Label name="heal-pop" text="" class="heal-pop" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="bar-row" picking-mode="Ignore">
+                <ui:Label text="STAMINA" class="bar-label" picking-mode="Ignore" />
+                <ui:VisualElement class="bar bar-thin" picking-mode="Ignore">
+                    <ui:VisualElement name="stamina-fill" class="bar-fill stamina-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="toast" text="" class="toast" picking-mode="Ignore" />
+        <ui:Label name="effigy-timer" text="" class="effigy-timer" picking-mode="Ignore" />
+        <ui:Label name="objective" text="" class="objective" picking-mode="Ignore" />
+        <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+        <ui:VisualElement name="interact" class="interact" picking-mode="Ignore">
+            <ui:Label name="interact-key" text="E" class="key-badge" picking-mode="Ignore" />
+            <ui:Label name="interact-text" text="" class="interact-text" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="hold-hint" class="hold-hint" picking-mode="Ignore">
+            <ui:Label name="hold-lmb" text="LMB" class="key-badge" picking-mode="Ignore" />
+            <ui:Label name="hold-throw" text="Throw" class="hint-text" picking-mode="Ignore" />
+            <ui:Label name="hold-q" text="Q" class="key-badge" picking-mode="Ignore" />
+            <ui:Label name="hold-drop" text="Drop" class="hint-text" picking-mode="Ignore" />
+        </ui:VisualElement>
+        <ui:VisualElement name="hotbar" class="hotbar" picking-mode="Ignore" />
+        <ui:VisualElement name="inventory-screen" class="inventory-screen">
+            <ui:VisualElement class="ah-panel inventory-panel">
+                <ui:Label text="Inventory" class="ah-title inventory-heading" />
+                <ui:Label text="At hand" class="inventory-section" />
+                <ui:VisualElement name="inv-hand" class="inv-row" />
+                <ui:Label text="Bag" class="inventory-section" />
+                <ui:VisualElement name="inv-bag" class="inv-row" />
+                <ui:Label name="inv-info" text="" class="inv-info" />
+            </ui:VisualElement>
+            <ui:Label text="Right-click: use / put in the key slot      Left-click: hold      [R] Close" class="ah-hint inventory-hint" />
+        </ui:VisualElement>
+        <ui:Label name="resume-hint" text="Click to resume" class="resume-hint" picking-mode="Ignore" />
+        <ui:VisualElement name="journal" class="journal">
+            <ui:VisualElement class="ah-panel journal-book">
+                <ui:VisualElement class="journal-index">
+                    <ui:Label text="Journal" class="ah-title journal-heading" />
+                    <ui:Button name="entry-rules" text="Rules for the Keeper" class="journal-entry" />
+                    <ui:Button name="entry-note-0" text="Note 1" class="journal-entry" />
+                    <ui:Button name="entry-note-1" text="Note 2" class="journal-entry" />
+                    <ui:Button name="entry-note-2" text="Note 3" class="journal-entry" />
+                    <ui:Button name="entry-note-3" text="Note 4" class="journal-entry" />
+                    <ui:Button name="entry-note-4" text="Note 5" class="journal-entry" />
+                    <ui:Button name="entry-mirror" text="The mirror" class="journal-entry" />
+                    <ui:Button name="entry-card" text="Eleanor's card" class="journal-entry" />
+                    <ui:Label name="journal-count" text="Notes 0 / 5" class="journal-count" />
+                </ui:VisualElement>
+                <ui:ScrollView name="journal-page-scroll" class="journal-page">
+                    <ui:Label name="journal-title" text="" class="ah-title journal-title" />
+                    <ui:Label name="journal-body" text="" class="journal-body" />
+                </ui:ScrollView>
+            </ui:VisualElement>
+            <ui:Label text="[Tab] Close" class="ah-hint journal-hint" />
+        </ui:VisualElement>
+        <ui:VisualElement name="keypad" class="keypad">
+            <ui:VisualElement class="ah-panel keypad-body">
+                <ui:Label text="A brass lock with four dials" class="keypad-title" />
+                <ui:Label name="keypad-display" text="_ _ _ _" class="keypad-display" />
+                <ui:VisualElement class="keypad-row">
+                    <ui:Button name="key-1" text="1" class="keypad-key" />
+                    <ui:Button name="key-2" text="2" class="keypad-key" />
+                    <ui:Button name="key-3" text="3" class="keypad-key" />
+                </ui:VisualElement>
+                <ui:VisualElement class="keypad-row">
+                    <ui:Button name="key-4" text="4" class="keypad-key" />
+                    <ui:Button name="key-5" text="5" class="keypad-key" />
+                    <ui:Button name="key-6" text="6" class="keypad-key" />
+                </ui:VisualElement>
+                <ui:VisualElement class="keypad-row">
+                    <ui:Button name="key-7" text="7" class="keypad-key" />
+                    <ui:Button name="key-8" text="8" class="keypad-key" />
+                    <ui:Button name="key-9" text="9" class="keypad-key" />
+                </ui:VisualElement>
+                <ui:VisualElement class="keypad-row">
+                    <ui:Button name="key-clear" text="C" class="keypad-key keypad-fn" />
+                    <ui:Button name="key-0" text="0" class="keypad-key" />
+                    <ui:Button name="key-enter" text="OK" class="keypad-key keypad-fn" />
+                </ui:VisualElement>
+                <ui:Label text="[0-9] type   [Enter] try   [Backspace] clear   [Esc] leave" class="ah-hint keypad-hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="altar-choice" class="altar">
+            <ui:VisualElement class="ah-panel ah-panel-red altar-body">
+                <ui:Label text="Liber Vinculorum" class="ah-title altar-title" />
+                <ui:Label text="You stand in the circle with the Book. Its last page is warm under your fingers." class="altar-text" />
+                <ui:Button name="choice-read" text="Read the final page aloud" class="ah-button altar-button" />
+                <ui:Button name="choice-unmake" text="Unmake the Book" class="ah-button altar-button altar-unmake" />
+                <ui:Button name="choice-leave" text="Step out of the circle" class="ah-button altar-button altar-leave" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="pause" class="pause">
+            <ui:VisualElement name="pause-main" class="ah-panel pause-panel">
+                <ui:Label text="Paused" class="ah-title pause-title" />
+                <ui:VisualElement class="ah-divider" />
+                <ui:Button name="pause-resume" text="Resume" class="ah-button" />
+                <ui:Button name="pause-settings" text="Settings" class="ah-button" />
+                <ui:Button name="pause-menu" text="Main Menu" class="ah-button" />
+                <ui:Button name="pause-quit" text="Quit Game" class="ah-button" />
+                <ui:Label name="pause-note" text="Leaving ends this night: progress is lost." class="ah-hint pause-note" />
+            </ui:VisualElement>
+            <ui:Instance template="Settings" name="pause-settings-panel" />
+        </ui:VisualElement>
+        <ui:VisualElement name="truth-card" class="truth-card">
+            <ui:Label text="Unbound" class="ah-title truth-title" />
+            <ui:Label name="truth-text" text="" class="truth-text" />
+            <ui:Button name="truth-continue" text="Run" class="ah-button truth-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="ending" class="ending">
+            <ui:VisualElement class="ah-panel ending-art">
+                <ui:VisualElement name="ending-art-image" class="ending-art-image">
+                    <ui:Label name="ending-illustration" text="" class="ending-art-caption" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="ending-side">
+                <ui:Label name="ending-game-title" text="Ashcombe Hall: Midnight Adieu" class="ending-game-title" />
+                <ui:Label name="ending-title" text="Escape" class="ah-title ending-title" />
+                <ui:Label name="ending-subtitle" text="" class="ending-subtitle" />
+                <ui:Label name="ending-text" text="" class="ending-text" />
+                <ui:Label name="ending-rating" text="" class="ending-rating" />
+                <ui:VisualElement class="go-buttons">
+                    <ui:Button name="ending-again" text="Play again" class="ah-button go-button" />
+                    <ui:Button name="ending-quit" text="Main Menu" class="ah-button go-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="game-over" class="game-over">
+            <ui:Label text="Game Over" class="ah-title go-title" />
+            <ui:Label name="game-over-reason" text="You died." class="go-reason" />
+            <ui:VisualElement class="go-buttons">
+                <ui:Button name="retry" text="Retry" class="ah-button go-button" />
+                <ui:Button name="quit" text="Main Menu" class="ah-button go-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

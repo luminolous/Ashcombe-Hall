@@ -1,0 +1,221 @@
+/* Ashcombe Hall — one theme for every screen (menu, HUD, journal, keypad, altar, endings, pause).
+   Art and fonts: Bloodlines UI kit (Alebardium) + the Ashcombe logo. Palette from Bloodlines "Active colors"
+   plus the bone white of the logo letters. */
+
+.ah {
+    --red: rgb(169, 13, 1);
+    --red-bright: rgb(218, 0, 0);
+    --black: rgb(17, 17, 17);
+    --grey-dark: rgb(55, 55, 55);
+    --grey: rgb(102, 102, 102);
+    --grey-light: rgb(210, 210, 210);
+    --bone: rgb(232, 220, 200);
+    --bone-dim: rgb(170, 160, 145);
+    -unity-font-definition: url("project://database/Assets/Alebardium/Bloodlines%20UI/Fonts/MedievalSharp/MedievalSharp-Regular.ttf");
+    color: var(--bone);
+}
+
+/* Headings: Manufacturing Consent (blackletter). */
+.ah-title {
+    -unity-font-definition: url("project://database/Assets/Alebardium/Bloodlines%20UI/Fonts/ManufacturingConsent/ManufacturingConsent-Regular.ttf");
+    color: var(--red-bright);
+    -unity-text-align: middle-center;
+    -unity-font-style: normal;
+    text-shadow: 2px 3px 4px rgba(0, 0, 0, 0.9);
+}
+
+.ah-subtitle {
+    color: var(--bone-dim);
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+}
+
+/* Frames */
+.ah-panel {
+    background-image: url("project://database/Assets/Alebardium/Bloodlines%20UI/Textures/Frame/Frame_main_menu.png");
+    -unity-slice-left: 70;
+    -unity-slice-right: 70;
+    -unity-slice-top: 70;
+    -unity-slice-bottom: 70;
+    -unity-slice-scale: 0.6px;
+    background-color: rgba(0, 0, 0, 0);
+    padding: 40px 48px;
+}
+
+.ah-panel-red {
+    background-image: url("project://database/Assets/Alebardium/Bloodlines%20UI/Textures/Frame/Frame_main_menu_red.png");
+}
+
+.ah-notice {
+    background-image: url("project://database/Assets/Alebardium/Bloodlines%20UI/Textures/Notice/Frame_notice_v1.png");
+    -unity-slice-left: 42;
+    -unity-slice-right: 42;
+    -unity-slice-top: 38;
+    -unity-slice-bottom: 38;
+    -unity-slice-scale: 0.5px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.ah-dim {
+    background-color: rgba(0, 0, 0, 0.78);
+}
+
+/* Buttons (Bloodlines Button 3: grey, red on hover, filled red when pressed) */
+.ah-button {
+    background-image: url("project://database/Assets/Alebardium/Bloodlines%20UI/Textures/Button/Button3/Button3_Status_Grey_Default.png");
+    -unity-slice-left: 200;
+    -unity-slice-right: 200;
+    -unity-slice-top: 50;
+    -unity-slice-bottom: 50;
+    -unity-slice-scale: 0.35px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    min-width: 300px;
+    height: 64px;
+    margin: 7px 0;
+    padding: 0 28px;
+    font-size: 27px;
+    color: var(--bone);
+    -unity-text-align: middle-center;
+    transition-duration: 0.12s;
+    transition-property: color, scale;
+}
+
+.ah-button:hover {
+    background-image: url("project://database/Assets/Alebardium/Bloodlines%20UI/Textures/Button/Button3/Button3_Status_Red_Hover.png");
+    color: rgb(255, 245, 230);
+    scale: 1.03 1.03;
+}
+
+.ah-button:active {
+    background-image: url("project://database/Assets/Alebardium/Bloodlines%20UI/Textures/Button/Button3/Button3_Status_Pressed.png");
+    color: rgb(255, 255, 255);
+}
+
+.ah-button:disabled {
+    background-image: url("project://database/Assets/Alebardium/Bloodlines%20UI/Textures/Button/Button3/Button3_Status_Disable.png");
+    color: var(--grey);
+    scale: 1 1;
+}
+
+.ah-button-small {
+    min-width: 200px;
+    height: 54px;
+    font-size: 23px;
+}
+
+/* Sliders and toggles */
+.ah-slider {
+    margin: 10px 0;
+    align-items: center;
+}
+
+.ah-slider > .unity-label {
+    min-width: 260px;
+    font-size: 24px;
+    color: var(--bone);
+}
+
+.ah-slider .unity-base-slider__tracker {
+    height: 10px;
+    margin-top: -5px;
+    background-color: var(--black);
+    border-width: 1px;
+    border-color: var(--grey);
+    border-radius: 0;
+}
+
+.ah-slider .unity-base-slider__dragger {
+    width: 16px;
+    height: 34px;
+    margin-top: -17px;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: url("project://database/Assets/Alebardium/Bloodlines%20UI/Textures/Progress_Bar/Rectangle%20(Segments)/Slider_toggler.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.ah-slider:hover .unity-base-slider__tracker {
+    border-color: var(--red);
+}
+
+.ah-toggle {
+    margin: 10px 0;
+}
+
+.ah-toggle > .unity-label {
+    min-width: 260px;
+    font-size: 24px;
+    color: var(--bone);
+}
+
+.ah-toggle .unity-toggle__checkmark {
+    width: 30px;
+    height: 30px;
+    background-color: var(--black);
+    border-width: 2px;
+    border-color: var(--grey);
+    border-radius: 0;
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0);
+}
+
+.ah-toggle:hover .unity-toggle__checkmark {
+    border-color: var(--red);
+}
+
+.ah-toggle:checked .unity-toggle__checkmark {
+    background-color: var(--red);
+    border-color: var(--red-bright);
+}
+
+.ah-value {
+    min-width: 80px;
+    margin-left: 16px;
+    font-size: 22px;
+    color: var(--bone-dim);
+    -unity-text-align: middle-right;
+}
+
+.ah-hint {
+    font-size: 18px;
+    color: var(--bone-dim);
+    -unity-font-style: italic;
+}
+
+.ah-divider {
+    height: 2px;
+    margin: 14px 0;
+    background-color: var(--red);
+    opacity: 0.6;
+}
+
+/* Settings panel (main menu + pause) */
+.settings-panel {
+    width: 860px;
+    padding: 44px 64px 40px 64px;
+}
+
+.settings-title {
+    font-size: 64px;
+}
+
+.settings-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.settings-slider {
+    flex-grow: 1;
+}
+
+.settings-buttons {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 26px;
+}
+
+.settings-buttons > .ah-button {
+    margin: 0 12px;
+}

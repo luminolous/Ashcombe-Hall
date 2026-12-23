@@ -1,0 +1,93 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <Style src="MainMenu.uss" />
+    <ui:Template name="Settings" src="SettingsPanel.uxml" />
+    <ui:VisualElement name="menu-root" class="ah menu-root">
+        <ui:VisualElement class="menu-shade" picking-mode="Ignore" />
+
+        <ui:VisualElement name="title-screen" class="menu-screen title-screen">
+            <ui:VisualElement class="logo-col" picking-mode="Ignore">
+                <ui:VisualElement name="logo" class="logo" picking-mode="Ignore" />
+                <ui:Label name="game-subtitle" text="Midnight Adieu" class="ah-title game-subtitle" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="menu-col">
+                <ui:VisualElement class="ah-panel menu-panel">
+                    <ui:Button name="menu-play" text="Play" class="ah-button menu-button" />
+                    <ui:Button name="menu-howto" text="How to Play" class="ah-button menu-button" />
+                    <ui:Button name="menu-endings" text="Endings" class="ah-button menu-button" />
+                    <ui:Button name="menu-settings" text="Settings" class="ah-button menu-button" />
+                    <ui:Button name="menu-quit" text="Quit" class="ah-button menu-button" />
+                </ui:VisualElement>
+                <ui:Label text="Best played in the dark, with headphones." class="ah-hint menu-tagline" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="difficulty-screen" class="menu-screen centred">
+            <ui:VisualElement class="ah-panel difficulty-panel">
+                <ui:Label text="Choose Your Night" class="ah-title screen-title" />
+                <ui:VisualElement class="ah-divider" />
+                <ui:VisualElement name="difficulty-options" class="difficulty-options" />
+                <ui:Button name="difficulty-back" text="Back" class="ah-button ah-button-small screen-back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="howto-screen" class="menu-screen centred">
+            <ui:VisualElement class="ah-panel howto-panel">
+                <ui:Label text="How to Play" class="ah-title screen-title" />
+                <ui:VisualElement class="ah-divider" />
+                <ui:VisualElement class="howto-columns">
+                    <ui:VisualElement class="howto-col">
+                        <ui:Label text="Controls" class="howto-heading" />
+                        <ui:VisualElement class="howto-keys-art" />
+                        <ui:VisualElement name="howto-keys" class="howto-keys" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="howto-col howto-col-right">
+                        <ui:Label text="Staying alive" class="howto-heading" />
+                        <ui:VisualElement name="howto-tips" class="howto-tips" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="howto-back" text="Back" class="ah-button ah-button-small screen-back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="endings-screen" class="menu-screen centred">
+            <ui:VisualElement class="ah-panel endings-panel">
+                <ui:Label text="Endings" class="ah-title screen-title" />
+                <ui:Label name="endings-count" text="0 / 3 found" class="ah-subtitle endings-count" />
+                <ui:VisualElement class="ah-divider" />
+                <ui:VisualElement name="endings-cards" class="endings-cards" />
+                <ui:Button name="endings-back" text="Back" class="ah-button ah-button-small screen-back" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="settings-screen" class="menu-screen centred">
+            <ui:Instance template="Settings" name="settings" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="intro-screen" class="menu-screen intro-screen">
+            <ui:VisualElement name="intro-1" class="intro-page">
+                <ui:Label name="intro-place" text="" class="intro-place" />
+                <ui:Label name="intro-letter" text="" class="intro-letter" />
+                <ui:Label name="intro-sign" text="" class="intro-sign" />
+            </ui:VisualElement>
+            <ui:VisualElement name="intro-2" class="intro-page">
+                <ui:Label name="intro-narration" text="" class="intro-narration" />
+            </ui:VisualElement>
+            <ui:VisualElement name="intro-3" class="intro-page">
+                <ui:Label name="intro-objective" text="" class="ah-title intro-objective" />
+            </ui:VisualElement>
+            <ui:Label name="intro-hint" text="Click or [Space] to continue      [Esc] Skip" class="ah-hint intro-hint" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="loading-screen" class="menu-screen loading-screen">
+            <ui:VisualElement class="logo loading-logo" picking-mode="Ignore" />
+            <ui:Label text="Midnight Adieu" class="ah-title game-subtitle loading-subtitle" picking-mode="Ignore" />
+            <ui:VisualElement class="loading-bar">
+                <ui:VisualElement name="loading-fill" class="loading-fill" />
+            </ui:VisualElement>
+            <ui:Label name="loading-text" text="The gates creak open..." class="ah-hint loading-text" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="menu-fade" class="menu-fade" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

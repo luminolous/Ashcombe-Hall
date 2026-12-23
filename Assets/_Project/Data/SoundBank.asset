@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37bed7f2661800240bb579835ede90c3, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Ashcombe::Ashcombe.Core.SoundBank
+  footsteps: {fileID: 8300000, guid: 2e3c23850c2749b4f94b4d62ecd97ac2, type: 3}
+  flashlightClick: {fileID: 8300000, guid: e25a74df780365a4b9f55b99d83cfb5d, type: 3}
+  keyPickup: {fileID: 8300000, guid: c0a0a954cfd914b42b1dc489a119b5a1, type: 3}
+  pagePickup: {fileID: 8300000, guid: ff5fc0dc55e324047b2441152505eb4a, type: 3}
+  heal: {fileID: 8300000, guid: a0b581215798117489a542fb814895d1, type: 3}
+  bodyFall: {fileID: 8300000, guid: 5ecbbda07196b224f915da76d4002d54, type: 3}
+  ambience: {fileID: 8300000, guid: 205287722f2b6b64583b86d65fdeeb11, type: 3}
+  doorOpen: {fileID: 8300000, guid: 16c8b0c3f32c2cd4684f28d2e70c5dd3, type: 3}
+  unlockKey: {fileID: 8300000, guid: 5dd23e27a9b0165499aaed74eb9140d3, type: 3}
+  wardrobe: {fileID: 8300000, guid: 2cb3019e9cfcf6d49985e85366be3569, type: 3}
+  candleBurn: {fileID: 8300000, guid: dd7f55e125ee8f947b2f399e20aeec8c, type: 3}
+  lightHum: {fileID: 8300000, guid: 86e0f005f0b8e084698c2cf61bb6c2b6, type: 3}
+  bottleShatter: {fileID: 8300000, guid: 81c21a03e46308e4a906ed6ad57657c1, type: 3}
+  eyeHover: {fileID: 8300000, guid: 98ea14dfdb9dce74a976520f134fd1a2, type: 3}
+  eyeBurst: {fileID: 8300000, guid: c5f7525b0d1b7a64ea44581d5dac7e5b, type: 3}
+  gargoyleScream: {fileID: 8300000, guid: e298868276a4e5440add08135cddcfab, type: 3}
+  effigyIdle: {fileID: 8300000, guid: 1880f8a02e834bd4f816a6cd0ebdf515, type: 3}
+  effigySearch: {fileID: 8300000, guid: 422a4d1654e25b348a5e4daa02afbdbb, type: 3}
+  effigyChase: {fileID: 8300000, guid: 18de4d676ca723040b54fef60005a544, type: 3}
+  effigyWake: {fileID: 8300000, guid: d8a8f07ba58dc2647ae536079957325e, type: 3}
+  jumpscare: {fileID: 8300000, guid: 11af7ab97d3435f43a900ee5eb4b052b, type: 3}
+  musicBoxTune: {fileID: 8300000, guid: e295dbb642c6a0e47a9dc45fbbb18925, type: 3}
+  gong: {fileID: 8300000, guid: f7ea07858f7bc3b4c850ef0d2f68a552, type: 3}
+  sigilPress: {fileID: 8300000, guid: d7d1b4d29032e6d459215f4c5c65a623, type: 3}
+  sigilSolved: {fileID: 8300000, guid: bb691a23dfeb64348ba80be480bcb88a, type: 3}
+  wrongCode: {fileID: 8300000, guid: 309372519e3ab0c4abbbd12ff31175a9, type: 3}
+  codeAccepted: {fileID: 8300000, guid: 90fedc76cf5e4be4ab93618548f0a421, type: 3}
+  collapseRumble: {fileID: 8300000, guid: bc15b734b55def249ab9c5908743e176, type: 3}
+  gameOver: {fileID: 8300000, guid: 2789d5ce62baaba4ab1ee8bb172304a6, type: 3}
+  endingGood: {fileID: 8300000, guid: c0f716a9e9ac00c438b95158ba195a58, type: 3}
+  endingBad: {fileID: 8300000, guid: 2789d5ce62baaba4ab1ee8bb172304a6, type: 3}
+  music: {fileID: 8300000, guid: 6c8555d388be7fe4c94e144ea565ffba, type: 3}
+  uiClick: {fileID: 8300000, guid: e25a74df780365a4b9f55b99d83cfb5d, type: 3}
+  uiHover: {fileID: 8300000, guid: b0f430c1fd46319499a10af2b0496b67, type: 3}
+  ambienceVolume: 0.35
+  musicVolume: 0.6
+  uiVolume: 0.5

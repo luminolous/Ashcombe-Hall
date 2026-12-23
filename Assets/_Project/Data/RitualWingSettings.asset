@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91a452db42b97a341a9bd8ee9997be75, type: 3}
+  m_Name: RitualWingSettings
+  m_EditorClassIdentifier: Ashcombe.Editor::Ashcombe.Editor.RitualWingSettings
+  origin: {x: 150, y: 0, z: 0}
+  corridor:
+  - x: 0
+    y: 0
+    width: 3
+    height: 21
+  - x: 0
+    y: 18
+    width: 14
+    height: 3
+  - x: 11
+    y: 21
+    width: 3
+    height: 8
+  ritualRoom:
+    x: 8
+    y: 29
+    width: 9
+    height: 9
+  arrivalCell: {x: 1, y: 0}
+  candleSpacing: 3.5
+  candleLightRange: 4
+  candleLightIntensity: 2
+  ritualRingCandles: 7
+  corridorFloor: {fileID: 2100000, guid: 4bf20d2e9873d184994bbd333bc44061, type: 2}
+  ritualFloor: {fileID: 2100000, guid: e4dfccf81202b7144b4382bafabd50ab, type: 2}
+  ceiling: {fileID: 2100000, guid: a5a6184ff807ecc4ca26522cd6876800, type: 2}
+  corridorWallOverride: {fileID: 0}
+  ritualWallOverride: {fileID: 2100000, guid: a477a99b7374b6443b8227309a651d81, type: 2}
+  sigilMaterial: {fileID: 2100000, guid: a5a6184ff807ecc4ca26522cd6876800, type: 2}
+  altarMaterial: {fileID: 2100000, guid: a477a99b7374b6443b8227309a651d81, type: 2}
+  floorTextureMeters: 2
+  seed: 1893

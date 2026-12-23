@@ -1,0 +1,30 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="Theme.uss" />
+    <ui:VisualElement name="settings-panel" class="ah-panel settings-panel">
+        <ui:Label text="Settings" class="ah-title settings-title" />
+        <ui:VisualElement class="ah-divider" />
+        <ui:VisualElement class="settings-row">
+            <ui:Slider name="settings-music" label="Music" low-value="0" high-value="1" class="ah-slider settings-slider" />
+            <ui:Label name="settings-music-value" text="80%" class="ah-value" />
+        </ui:VisualElement>
+        <ui:VisualElement class="settings-row">
+            <ui:Slider name="settings-sfx" label="Sound effects" low-value="0" high-value="1" class="ah-slider settings-slider" />
+            <ui:Label name="settings-sfx-value" text="100%" class="ah-value" />
+        </ui:VisualElement>
+        <ui:VisualElement class="settings-row">
+            <ui:Slider name="settings-mouse" label="Mouse sensitivity" low-value="0.25" high-value="3" class="ah-slider settings-slider" />
+            <ui:Label name="settings-mouse-value" text="1.0x" class="ah-value" />
+        </ui:VisualElement>
+        <ui:VisualElement class="settings-row">
+            <ui:Slider name="settings-brightness" label="Brightness" low-value="-1" high-value="1" class="ah-slider settings-slider" />
+            <ui:Label name="settings-brightness-value" text="0" class="ah-value" />
+        </ui:VisualElement>
+        <ui:VisualElement class="settings-row">
+            <ui:Toggle name="settings-fullscreen" label="Fullscreen" class="ah-toggle" />
+        </ui:VisualElement>
+        <ui:VisualElement class="settings-buttons">
+            <ui:Button name="settings-reset" text="Defaults" class="ah-button ah-button-small" />
+            <ui:Button name="settings-back" text="Back" class="ah-button ah-button-small" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: dccf5519d4bc0644290f39e48fb8c23b
+timeCreated: 1487337779
+licenseType: Store
+DefaultImporter:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 143848
+  packageName: '3D Stealth Game: Haunted House'
+  packageVersion: 4.1
+  assetPath: Assets/_3DStealthGame/Tutorial_Info/Layout.wlt
+  uploadId: 853928

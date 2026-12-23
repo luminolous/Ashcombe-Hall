@@ -1,0 +1,647 @@
+/* In-game HUD. Fonts, colours, frames and buttons come from Theme.uss (.ah, .ah-title, .ah-panel, .ah-button). */
+
+.hud-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.flash {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    opacity: 0;
+}
+
+/* Red only round the edges: the middle (the jumpscare) stays clear. */
+.flash-damage {
+    background-image: url("project://database/Assets/_Project/UI/Vignette.png");
+    -unity-background-image-tint-color: rgb(175, 0, 0);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.flash-heal { background-color: rgba(60, 220, 120, 0.35); }
+
+/* ---------- Bars ---------- */
+.bars {
+    position: absolute;
+    left: 40px;
+    bottom: 36px;
+    width: 440px;
+}
+
+.bar-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.bar-label {
+    width: 120px;
+    color: var(--bone);
+    font-size: 21px;
+    -unity-text-align: middle-left;
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.9);
+}
+
+.bar {
+    flex-grow: 1;
+    height: 18px;
+    background-color: rgba(10, 10, 10, 0.75);
+    border-width: 2px;
+    border-color: var(--grey-dark);
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.bar-thin { height: 10px; }
+
+.bar-fill {
+    height: 100%;
+    width: 100%;
+}
+
+.hp-fill { background-color: var(--red); }
+.stamina-fill { background-color: rgb(205, 180, 120); }
+.stamina-fill.exhausted { background-color: rgb(95, 85, 70); }
+
+/* Healing from Eleanor: "+35" beside the health bar, fading. */
+.heal-pop {
+    position: absolute;
+    left: 452px;
+    color: rgb(110, 235, 140);
+    font-size: 24px;
+    -unity-font-style: bold;
+    text-shadow: 1px 2px 2px rgba(0, 0, 0, 0.9);
+    opacity: 0;
+}
+
+.bar-value {
+    width: 54px;
+    color: var(--bone);
+    font-size: 19px;
+    -unity-text-align: middle-right;
+}
+
+/* ---------- Text overlays ---------- */
+.toast {
+    position: absolute;
+    left: 0; right: 0;
+    top: 120px;
+    -unity-text-align: middle-center;
+    color: var(--bone);
+    font-size: 27px;
+    -unity-font-style: italic;
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.95);
+    opacity: 0;
+}
+
+.effigy-timer {
+    position: absolute;
+    left: 0; right: 0;
+    top: 28px;
+    -unity-text-align: middle-center;
+    color: var(--bone-dim);
+    font-size: 23px;
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.95);
+}
+
+.effigy-timer.urgent { color: var(--red-bright); }
+
+.objective {
+    position: absolute;
+    left: 40px;
+    top: 28px;
+    max-width: 640px;
+    color: var(--bone);
+    font-size: 21px;
+    -unity-font-style: italic;
+    white-space: normal;
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.95);
+}
+
+/* ---------- Game over ---------- */
+.game-over {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.86);
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.go-title {
+    font-size: 130px;
+}
+
+.go-reason {
+    color: var(--bone);
+    font-size: 30px;
+    -unity-font-style: italic;
+    margin-top: 6px;
+    margin-bottom: 44px;
+}
+
+.go-buttons {
+    flex-direction: row;
+}
+
+.go-button {
+    margin: 0 14px;
+}
+
+/* ---------- Journal ---------- */
+.journal {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.journal-book {
+    flex-direction: row;
+    width: 1440px;
+    height: 800px;
+    padding: 36px 40px;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.journal-index {
+    width: 380px;
+    padding: 6px 24px 6px 6px;
+    border-right-width: 1px;
+    border-color: rgba(169, 13, 1, 0.6);
+}
+
+.journal-heading {
+    font-size: 60px;
+    margin-bottom: 18px;
+}
+
+.journal-book .journal-entry {
+    height: 50px;
+    margin: 4px 0;
+    padding-left: 16px;
+    font-size: 23px;
+    -unity-text-align: middle-left;
+    color: var(--bone);
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-left-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+}
+
+/* Higher specificity than the runtime theme's .unity-button:hover:enabled / :focus states. */
+.journal-book .journal-index .journal-entry:enabled { background-color: rgba(0, 0, 0, 0); }
+.journal-book .journal-index .journal-entry:hover:enabled { background-color: rgba(169, 13, 1, 0.25); }
+.journal-book .journal-index .journal-entry:focus:enabled { background-color: rgba(0, 0, 0, 0); }
+.journal-book .journal-index .journal-entry.selected:enabled { background-color: rgba(169, 13, 1, 0.35); border-color: var(--red-bright); }
+.journal-book .journal-index .journal-entry:disabled { color: var(--grey); background-color: rgba(0, 0, 0, 0); }
+/* (Linear colour space: a few % of white over black reads as mid grey, so entries stay transparent.) */
+
+.journal-count {
+    margin-top: 24px;
+    font-size: 20px;
+    color: var(--bone-dim);
+}
+
+.journal-page {
+    flex-grow: 1;
+    padding: 6px 30px 6px 52px;
+}
+
+.journal-title {
+    font-size: 54px;
+    margin-bottom: 22px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+}
+
+.journal-body {
+    font-size: 26px;
+    color: var(--bone);
+    white-space: normal;
+}
+
+.journal-hint {
+    margin-top: 16px;
+}
+
+/* ---------- Keypad ---------- */
+.keypad {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.keypad-body {
+    width: 500px;
+    padding: 36px 40px;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.keypad-title { color: var(--bone-dim); font-size: 23px; -unity-font-style: italic; margin-bottom: 14px; }
+
+.keypad-display {
+    width: 320px;
+    margin-bottom: 18px;
+    padding: 10px;
+    -unity-text-align: middle-center;
+    font-size: 48px;
+    color: var(--red-bright);
+    background-color: var(--black);
+    border-width: 2px;
+    border-color: var(--grey-dark);
+}
+
+.keypad-row { flex-direction: row; }
+
+.keypad-key {
+    width: 100px;
+    height: 70px;
+    margin: 6px;
+    font-size: 34px;
+    color: var(--bone);
+    background-color: rgb(24, 22, 22);
+    border-width: 2px;
+    border-color: var(--grey-dark);
+    border-radius: 0;
+}
+
+.keypad-key:hover { border-color: var(--red-bright); color: rgb(255, 245, 230); }
+.keypad-key:active { background-color: var(--red); }
+.keypad-fn { font-size: 26px; color: var(--bone-dim); }
+
+.keypad-hint { margin-top: 14px; font-size: 16px; }
+
+/* ---------- Altar choice ---------- */
+.altar {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(20, 0, 0, 0.6);
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.altar-body {
+    width: 780px;
+    padding: 44px 60px;
+    align-items: stretch;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+.altar-title { font-size: 62px; margin-bottom: 8px; }
+.altar-text { color: var(--bone); font-size: 23px; -unity-font-style: italic; white-space: normal; -unity-text-align: middle-center; margin-bottom: 22px; }
+
+.altar-button { margin: 6px 0; }
+.altar-unmake { color: rgb(190, 225, 160); }
+.altar-leave { color: var(--bone-dim); }
+
+/* ---------- Pause ---------- */
+.pause {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.72);
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.pause-panel {
+    width: 520px;
+    padding: 44px 70px 36px 70px;
+    align-items: stretch;
+    background-color: rgba(0, 0, 0, 0.45);
+}
+
+.pause-title {
+    font-size: 76px;
+}
+
+.pause-note {
+    margin-top: 16px;
+    font-size: 16px;
+    -unity-text-align: middle-center;
+}
+
+/* ---------- Truth card and endings ---------- */
+.truth-card, .ending {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(6, 4, 4);
+    align-items: center;
+    justify-content: center;
+    display: none;
+    padding: 40px 240px;
+}
+
+/* Ending: illustration (3:2) on the left, the words on the right. */
+.ending {
+    flex-direction: row;
+    padding: 50px 70px;
+}
+
+.ending-side {
+    width: 820px;
+    margin-left: 50px;
+    align-items: center;
+}
+
+.truth-title { font-size: 110px; color: var(--bone); margin-bottom: 26px; }
+.truth-text, .ending-text {
+    color: var(--bone);
+    font-size: 26px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    -unity-font-style: italic;
+    max-width: 1300px;
+}
+.truth-button { margin-top: 40px; }
+
+.ending-art {
+    width: 900px;
+    height: 600px;
+    padding: 14px;
+    background-color: rgb(14, 12, 16);
+}
+
+.ending-art-image {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 20px 40px 26px 40px;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.ending-art-caption { color: var(--bone-dim); font-size: 19px; -unity-font-style: italic; white-space: normal; -unity-text-align: middle-center; }
+.ending-game-title { color: var(--bone-dim); font-size: 22px; letter-spacing: 3px; margin-bottom: -6px; }
+.ending-title { font-size: 110px; }
+.ending-subtitle { color: var(--bone); font-size: 30px; -unity-font-style: italic; margin-bottom: 22px; }
+.ending-rating { color: rgb(225, 190, 130); font-size: 25px; margin-top: 26px; margin-bottom: 30px; }
+
+/* ---------- Crosshair, interaction prompt, held item ---------- */
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    border-radius: 3px;
+    background-color: rgba(232, 220, 200, 0.45);
+    transition-property: width, height, margin-left, margin-top, background-color;
+    transition-duration: 0.12s;
+}
+
+.crosshair.active {
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    margin-top: -5px;
+    border-radius: 5px;
+    background-color: var(--bone);
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.7);
+}
+
+.interact {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    margin-top: 30px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    display: none;
+}
+
+.key-badge {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 8px;
+    margin-right: 10px;
+    -unity-text-align: middle-center;
+    font-size: 18px;
+    color: var(--bone);
+    background-color: rgba(12, 10, 10, 0.85);
+    border-width: 2px;
+    border-color: var(--bone);
+    border-radius: 4px;
+}
+
+.interact-text {
+    font-size: 25px;
+    color: var(--bone);
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.95);
+}
+
+.interact.locked .key-badge {
+    border-color: var(--red-bright);
+    color: var(--red-bright);
+}
+
+/* Caught by the Effigy: nothing but the jumpscare (and the red flash). */
+.scaring .bars, .scaring .effigy-timer, .scaring .objective, .scaring .toast,
+.scaring .inventory, .scaring .crosshair, .scaring .interact, .scaring .hold-hint, .scaring .resume-hint {
+    display: none;
+}
+
+/* Flashlight battery, above the health bar (owner). */
+.light-row { display: none; }
+.light-fill { background-color: rgb(235, 220, 150); }
+.light-fill.low { background-color: var(--red-bright); }
+
+/* 1 / 2 / 3 at the bottom centre: what is at hand; the one held is outlined. */
+.hotbar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 34px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.hot-slot {
+    width: 74px;
+    height: 74px;
+    margin: 0 6px;
+    background-color: rgba(12, 10, 10, 0.7);
+    border-width: 1px;
+    border-color: rgb(70, 64, 58);
+    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+}
+
+.hot-slot.held {
+    border-width: 2px;
+    border-color: var(--bone);
+    background-color: rgba(40, 30, 24, 0.85);
+}
+
+.hot-slot.empty .hot-icon { opacity: 0.15; }
+
+.hot-num {
+    position: absolute;
+    left: 5px;
+    top: 2px;
+    font-size: 15px;
+    color: var(--bone-dim);
+}
+
+.hot-icon {
+    width: 50px;
+    height: 50px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+/* [R] Inventory: three at hand + a bag of four. The game keeps running. */
+.inventory-screen {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.45);
+    display: none;
+}
+
+.inventory-panel {
+    width: 760px;
+    padding: 30px 44px 30px 44px;
+    align-items: center;
+}
+
+.inventory-heading { font-size: 54px; margin-bottom: 6px; }
+
+.inventory-section {
+    align-self: flex-start;
+    margin: 12px 0 6px 6px;
+    font-size: 19px;
+    color: var(--bone-dim);
+}
+
+.inv-row { flex-direction: row; align-self: flex-start; }
+
+.inv-slot {
+    width: 150px;
+    height: 150px;
+    margin: 0 8px 0 0;
+    padding: 8px;
+    background-color: rgba(12, 10, 10, 0.85);
+    border-width: 1px;
+    border-color: rgb(80, 74, 66);
+    border-radius: 4px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.inv-slot:hover { border-color: var(--red-bright); }
+.inv-slot.held { border-width: 2px; border-color: var(--bone); }
+
+.inv-slot-label {
+    font-size: 15px;
+    color: var(--bone-dim);
+    align-self: flex-start;
+}
+
+.inv-icon {
+    width: 72px;
+    height: 72px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.inv-name {
+    font-size: 17px;
+    color: var(--bone);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.inv-info {
+    margin-top: 18px;
+    min-height: 54px;
+    font-size: 19px;
+    color: var(--bone);
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.inventory-hint { margin-top: 14px; }
+
+/* Keys carried (right side); the one in hand is outlined. */
+.inventory {
+    position: absolute;
+    right: 40px;
+    top: 40%;
+    align-items: flex-end;
+    display: none;
+}
+
+.inventory-title {
+    font-size: 16px;
+    color: var(--bone-dim);
+    margin-bottom: 4px;
+}
+
+.inventory-item {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 14px 6px 8px;
+    margin-top: 6px;
+    background-color: rgba(12, 10, 10, 0.8);
+    border-width: 1px;
+    border-color: rgb(80, 74, 66);
+    border-radius: 4px;
+}
+
+.inventory-item.in-hand {
+    border-color: var(--bone);
+}
+
+.inventory-icon {
+    width: 44px;
+    height: 44px;
+    margin-right: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.inventory-name {
+    font-size: 20px;
+    color: var(--bone);
+}
+
+.hold-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 110px;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    display: none;
+}
+
+.hint-text {
+    font-size: 21px;
+    margin-right: 26px;
+    color: var(--bone);
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.95);
+}
+
+.resume-hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 40%;
+    -unity-text-align: middle-center;
+    font-size: 28px;
+    color: var(--bone);
+    text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.95);
+    display: none;
+}
