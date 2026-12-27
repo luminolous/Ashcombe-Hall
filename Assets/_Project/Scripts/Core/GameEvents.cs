@@ -24,8 +24,12 @@ namespace Ashcombe.Core
         /// <summary>The player took the Liber Vinculorum (AI Director: the house wakes up).</summary>
         public static event Action BookTaken;
 
+        /// <summary>First time touching Eleanor (the healing spirit): triggers the reunion dialogue cutscene.</summary>
+        public static event Action EleanorMet;
+
         public static void RaiseEndingRequested(Ending ending) => EndingRequested?.Invoke(ending);
         public static void RaiseBookTaken() => BookTaken?.Invoke();
+        public static void RaiseEleanorMet() => EleanorMet?.Invoke();
 
         public static void RaiseSharedAlert(Component source, Vector3 position) => SharedAlert?.Invoke(source, position);
         public static void RaiseChaseStarted(Component ghost) => ChaseStarted?.Invoke(ghost);
@@ -39,6 +43,7 @@ namespace Ashcombe.Core
             SharedAlert = null;
             EndingRequested = null;
             BookTaken = null;
+            EleanorMet = null;
         }
     }
 

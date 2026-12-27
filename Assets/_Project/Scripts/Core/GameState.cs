@@ -24,12 +24,14 @@ namespace Ashcombe.Core
             public string ritualCode = "";
             public List<string> collected = new List<string>();
             public List<string> unlockedDoors = new List<string>();
+            public List<string> dialoguesSeen = new List<string>();
 
             public Data Clone()
             {
                 var d = (Data)MemberwiseClone();
                 d.collected = new List<string>(collected);
                 d.unlockedDoors = new List<string>(unlockedDoors);
+                d.dialoguesSeen = new List<string>(dialoguesSeen);
                 return d;
             }
         }
@@ -80,6 +82,23 @@ namespace Ashcombe.Core
         public static event Action<string> Toast;
 
         public static void ShowToast(string message) => Toast?.Invoke(message);
+
+        /// <summary>Protagonist inner monologue subtitle (speaker, line, urgent).</summary>
+        public static event Action<string, string, bool> Dialogue;
+
+        public static void ShowDialogue(string line, bool urgent = false, string speaker = StoryText.ProtagonistLabel)
+        {
+            if (!string.IsNullOrEmpty(line)) Dialogue?.Invoke(speaker, line, urgent);
+        }
+
+        public bool HasSeenDialogue(string id) => !string.IsNullOrEmpty(id) && m_Data.dialoguesSeen.Contains(id);
+
+        public bool MarkDialogueSeen(string id)
+        {
+            if (string.IsNullOrEmpty(id) || m_Data.dialoguesSeen.Contains(id)) return false;
+            m_Data.dialoguesSeen.Add(id);
+            return true;
+        }
 
         void Awake()
         {
@@ -185,6 +204,7 @@ namespace Ashcombe.Core
         {
             s_Instance = null;
             Toast = null;
+            Dialogue = null;
         }
     }
 }

@@ -154,6 +154,71 @@ namespace Ashcombe.Core
 
         public const string CollapseDeath = "The house took you with it.";
 
+        // ---------- Ending cutscene closing lines ----------
+        public const string EndingCutscenePossessed1 = "Did it work? ...They're just staring at me.";
+        public const string EndingCutscenePossessed2 = "Wait. Why can't I move?";
+        public const string EndingCutsceneTruth = "Thank you, Yelena. We're going home.";
+        public const string EndingCutsceneEscape = "I got out. So why does the book feel warm?";
+
+        // ---------- Yelena's inner monologue (owner, 2026-12-27) ----------
+
+        public const string ProtagonistLabel = "Yelena (You)";
+
+        public const string DlgOpening = "The door latched behind me. Three months, Eleanor. You better still be here.";
+        public const string DlgRulesClosed = "Not all of them, she wrote. She didn't say which ones.";
+        public const string DlgFirstCandle = "The wax is cold. Nobody has lit these in a long time.";
+        public const string DlgFirstVolacChase = "What in God's name is that? It saw me!";
+        public const string DlgFirstVolacBurst = "God, my ribs. That thing burst right in my face.";
+        public const string DlgNearMusicBox = "Who leaves a music box in the middle of a kitchen?";
+        public const string DlgMusicBoxPlaying = "Oh, no. That carries down the whole corridor.";
+        public const string DlgFirstWatcherScream = "Did that statue just scream? Everything in here is going to hear that.";
+        public const string DlgNearCard = "Wait. That card by the sink, is that Eleanor's?";
+        public const string DlgCardRead = "She never went anywhere without this. She never made it out.";
+        public const string DlgSeeEleanor = "Wait. Is someone standing in that light?";
+        public const string DlgEffigyAwake = "The lights just died. And something heavy is walking.";
+        public const string DlgEffigyEmpowered = "Those footsteps are getting faster. It's furious.";
+        public const string DlgEnterRitualWing = "It's freezing in here. This wasn't built for living in.";
+        public const string DlgAllNotes = "So that's what they did to her. I can end this right here.";
+        public const string DlgBookTakenReady = "I have it. Now I finish what Eleanor couldn't.";
+        public const string DlgBookTaken = "I have it. I'm not staying another minute in this place.";
+        public const string DlgCollapse = "The roof is coming down. Come on, Yelena, move!";
+        public const string DlgLowBattery = "No, no, don't die on me now.";
+        public const string DlgLowHealth = "Everything's spinning. Keep moving, just keep moving.";
+
+        // ---------- First contact with Eleanor (reunion dialogue cutscene) ----------
+
+        public const string EleanorLabel = "Eleanor";
+
+        public readonly struct DialogueBeat
+        {
+            public readonly string Speaker;
+            public readonly string Text;
+            public readonly bool IsEleanor;
+
+            public DialogueBeat(string speaker, string text, bool isEleanor)
+            {
+                Speaker = speaker;
+                Text = text;
+                IsEleanor = isEleanor;
+            }
+        }
+
+        public static DialogueBeat[] EleanorReunionLines(bool hasBook) => new[]
+        {
+            new DialogueBeat(ProtagonistLabel, "Eleanor? Wait, don't pull away. Your hand is freezing.", false),
+            new DialogueBeat(EleanorLabel, "Yelena. You really came after me.", true),
+            new DialogueBeat(ProtagonistLabel, "Of course I did. Three months, and not a word. Come on, I'm getting you out of here.", false),
+            new DialogueBeat(EleanorLabel, "I can't leave these walls anymore. The house already took most of me.", true),
+            new DialogueBeat(ProtagonistLabel, "Don't say that. There has to be a way to break it.", false),
+            new DialogueBeat(EleanorLabel,
+                hasBook
+                    ? "You already took the Liber Vinculorum. I can feel the house shaking from it."
+                    : "There is. You have to take the Liber Vinculorum. As long as that Book sits in their room, none of us can rest.",
+                true),
+            new DialogueBeat(EleanorLabel, "Find the pages I hid around the house first. The rules they left in the foyer will get you killed if you trust them.", true),
+            new DialogueBeat(EleanorLabel, "Go, Yelena, before I forget your voice too. Take whatever strength I have left.", true),
+        };
+
         // ---------- Stealth rating (Story Bible; thresholds may change after playtests) ----------
 
         public static string Rating(int fullDetections, int sharedAlerts)

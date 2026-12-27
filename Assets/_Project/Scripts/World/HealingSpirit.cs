@@ -38,21 +38,20 @@ namespace Ashcombe.World
             m_Near = true;
 
             // The objective "Find Eleanor." is met by touching her, hurt or not (owner, 2026-10-26); the first touch of
-            // the game says who she is (kept by checkpoints, so not again after a retry).
+            // the game plays the Eleanor reunion dialogue cutscene (kept by checkpoints, so not again after a retry).
             bool first = !GameState.Instance.IsCollected(StoryText.FoundEleanorId);
             if (first) GameState.Instance.Collect(StoryText.FoundEleanorId);
-            string intro = first ? firstHealLine : null;
 
             var health = PlayerHealth.Of(player.gameObject);
             if (health.IsDead) return;
             if (health.Normalized >= 1f)
             {
-                // Unhurt: she stays where she is and says so (with who she is on the first touch, in one toast).
-                if (arrived) Say(string.IsNullOrEmpty(intro) ? fullHealthLine : intro + "\n" + fullHealthLine);
+                // Unhurt: she stays where she is and says so.
+                if (arrived) Say(fullHealthLine);
+                if (first) GameEvents.RaiseEleanorMet();
                 return;
             }
             if (health.HealFraction(healFraction, this) <= 0f) return;
-            Say(intro);
 
             if (healAudio != null && healAudio.clip != null)
                 AudioSource.PlayClipAtPoint(healAudio.clip, transform.position, healAudio.volume);
@@ -66,6 +65,7 @@ namespace Ashcombe.World
 
             gameObject.SetActive(false);
             if (Spawner != null) Spawner.Consumed();
+            if (first) GameEvents.RaiseEleanorMet();
         }
 
         static void Say(string line)

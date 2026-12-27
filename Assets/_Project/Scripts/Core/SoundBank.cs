@@ -54,6 +54,16 @@ namespace Ashcombe.Core
         public AudioClip collapseRumble;
 
         [Header("Screens")]
+        [Tooltip("Atmospheric gothic swell for the intro narration and objective beats.")]
+        public AudioClip introSting;
+        [Tooltip("Heavy manor front door closing behind the player at the start of the Foyer cutscene.")]
+        public AudioClip frontDoorClose;
+        [Tooltip("Soft gothic chime cue played when a new dialogue line appears.")]
+        public AudioClip dialogueCue;
+        [Tooltip("Crisp vintage typewriter + warm woodwind voice tick for Yelena's dialogue.")]
+        public AudioClip dialogueTick;
+        [Tooltip("Ethereal glass-harmonic spirit voice tick for Eleanor's dialogue.")]
+        public AudioClip dialogueEleanorTick;
         public AudioClip gameOver;
         public AudioClip endingGood;
         public AudioClip endingBad;

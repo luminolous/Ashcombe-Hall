@@ -17,6 +17,9 @@ namespace Ashcombe.UI
     {
         public static bool IsOpen { get; private set; }
 
+        /// <summary>Raised right after the journal closes, carrying the last open page (-1 = Rules, 0..4 = notes, -3 = Eleanor's card).</summary>
+        public static event System.Action<int> Closed;
+
         VisualElement m_Root;
         Label m_Title, m_Body, m_Count;
         Button m_Rules, m_Mirror, m_Card;
@@ -108,6 +111,7 @@ namespace Ashcombe.UI
 
         public void Close()
         {
+            if (!IsOpen) return;
             IsOpen = false;
             Time.timeScale = m_TimeScale > 0f ? m_TimeScale : 1f;
             m_Root.style.display = DisplayStyle.None;
@@ -117,6 +121,7 @@ namespace Ashcombe.UI
                 player.InputLocked = false;
                 PlayerController.LockCursor(true);
             }
+            Closed?.Invoke(m_Page);
         }
 
         void Show(int page)
@@ -209,6 +214,10 @@ namespace Ashcombe.UI
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => IsOpen = false;
+        static void ResetStatics()
+        {
+            IsOpen = false;
+            Closed = null;
+        }
     }
 }

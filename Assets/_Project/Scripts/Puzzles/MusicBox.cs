@@ -40,6 +40,9 @@ namespace Ashcombe.Puzzles
         public State Current { get; private set; } = State.Closed;
         public float PlayProgress => Current == State.Playing ? Mathf.Clamp01((Time.time - m_Started) / playSeconds) : Current == State.Open ? 1f : 0f;
 
+        /// <summary>Raised when the player opens the music box and its tune begins.</summary>
+        public static event System.Action<MusicBox> Started;
+
         public string Prompt => "Open the music box";
 
         float m_Started;
@@ -80,8 +83,12 @@ namespace Ashcombe.Puzzles
             m_NextNoise = 0f;
             if (tune != null) tune.Play();
             GameState.ShowToast("The music box begins to play...");
+            Started?.Invoke(this);
             CutsceneDirector.Instance?.PlayMusicBox(this);
         }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => Started = null;
 
         void Update()
         {

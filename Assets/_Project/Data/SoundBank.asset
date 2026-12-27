@@ -40,6 +40,11 @@ MonoBehaviour:
   wrongCode: {fileID: 8300000, guid: 309372519e3ab0c4abbbd12ff31175a9, type: 3}
   codeAccepted: {fileID: 8300000, guid: 90fedc76cf5e4be4ab93618548f0a421, type: 3}
   collapseRumble: {fileID: 8300000, guid: bc15b734b55def249ab9c5908743e176, type: 3}
+  introSting: {fileID: 8300000, guid: f535230ed90df4f4d98354b17def9896, type: 3}
+  frontDoorClose: {fileID: 8300000, guid: 497cb9f6e96c66842b7804003939e245, type: 3}
+  dialogueCue: {fileID: 8300000, guid: e2ae6b4501c98e74b806168c19313f7b, type: 3}
+  dialogueTick: {fileID: 8300000, guid: 67d02e5138c52ee41a9eae07d565067b, type: 3}
+  dialogueEleanorTick: {fileID: 8300000, guid: 3513efa2e7a458344b2c6e413f770997, type: 3}
   gameOver: {fileID: 8300000, guid: 2789d5ce62baaba4ab1ee8bb172304a6, type: 3}
   endingGood: {fileID: 8300000, guid: c0f716a9e9ac00c438b95158ba195a58, type: 3}
   endingBad: {fileID: 8300000, guid: 2789d5ce62baaba4ab1ee8bb172304a6, type: 3}
