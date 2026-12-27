@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Ashcombe.Core;
 using Ashcombe.Player;
 using UnityEngine;
@@ -15,7 +16,7 @@ namespace Ashcombe.UI
         public float flashFade = 1.6f;
         public float toastSeconds = 3f;
 
-        VisualElement m_HpFill, m_StaminaFill, m_DamageFlash, m_HealFlash, m_GameOver, m_Root;
+        VisualElement m_HpFill, m_StaminaFill, m_DamageFlash, m_HealFlash, m_HidingVignette, m_GameOver, m_Root;
         PlayerCaughtHandler m_Caught;
         Label m_HpValue, m_Reason, m_Toast, m_EffigyTimer, m_Objective, m_HealPop;
         float m_HealPopUntil = -1f;
@@ -23,8 +24,28 @@ namespace Ashcombe.UI
         Ashcombe.World.CollapsePhase m_Collapse;
         float m_FullStrengthUntil = -1f;
         Button m_Retry;
-        VisualElement m_Crosshair, m_Interact, m_HoldHint, m_Hotbar, m_LightRow, m_LightFill;
-        Label m_InteractText, m_HoldThrow, m_HoldDrop, m_HoldLmb, m_HoldQ, m_Resume;
+        VisualElement m_Crosshair, m_Interact, m_HoldHint, m_Hotbar, m_LightRow, m_LightFill, m_Dialogue, m_DialogueRule;
+        VisualElement m_MicMeter, m_MicIcon, m_MicFill, m_MicThreshold;
+        Label m_InteractText, m_HoldThrow, m_HoldDrop, m_HoldLmb, m_HoldQ, m_Resume, m_DialogueSpeaker, m_DialogueText;
+        PlayerMicrophone m_Mic;
+        static Texture2D s_MicIconTex;
+        float m_HidingFade;
+        string m_DialogueFullLine = "";
+        int m_DialogueCharsShown;
+        int m_DialogueTickCounter;
+        float m_DialogueTypeTimer;
+        float m_DialogueHoldRemaining;
+        float m_DialogueRuleAnim;
+        float m_DialogueEndedAt = -999f;
+        bool m_DialogueShowing;
+        AudioSource m_DialogueAudio;
+
+        const float k_TypeCharsPerSecond = 26f;
+
+        /// <summary>The subtitle line currently shown for Yelena, or empty when hidden.</summary>
+        public string CurrentDialogue => m_DialogueShowing ? m_DialogueFullLine : "";
+        public bool IsDialogueActive => m_DialogueShowing;
+        public float SecondsSinceDialogueEnded => m_DialogueShowing ? 0f : Time.time - m_DialogueEndedAt;
         PlayerFlashlight m_Flashlight;
         static Texture2D s_BottleIcon;
         PlayerInteractor m_Interactor;
@@ -40,10 +61,14 @@ namespace Ashcombe.UI
             var root = GetComponent<UIDocument>().rootVisualElement;
             m_Root = root.Q("hud-root") ?? root;
             if (GetComponent<InventoryScreen>() == null) gameObject.AddComponent<InventoryScreen>(); // [R], on every HUD
+            if (GetComponent<PlayerDialogue>() == null) gameObject.AddComponent<PlayerDialogue>();
+            if (GetComponent<EleanorReunionScreen>() == null) gameObject.AddComponent<EleanorReunionScreen>();
+            m_Mic = GetComponent<PlayerMicrophone>() ?? gameObject.AddComponent<PlayerMicrophone>();
             m_HpFill = root.Q("hp-fill");
             m_StaminaFill = root.Q("stamina-fill");
             m_DamageFlash = root.Q("damage-flash");
             m_HealFlash = root.Q("heal-flash");
+            m_HidingVignette = root.Q("hiding-vignette");
             m_GameOver = root.Q("game-over");
             m_HpValue = root.Q<Label>("hp-value");
             m_HealPop = root.Q<Label>("heal-pop");
@@ -61,6 +86,22 @@ namespace Ashcombe.UI
             m_HoldQ = root.Q<Label>("hold-q");
             m_HoldDrop = root.Q<Label>("hold-drop");
             m_Hotbar = root.Q("hotbar");
+            m_MicMeter = root.Q("mic-meter");
+            m_MicIcon = root.Q("mic-icon");
+            m_MicFill = root.Q("mic-fill");
+            m_MicThreshold = root.Q("mic-threshold");
+            if (m_MicIcon != null) m_MicIcon.style.backgroundImage = new StyleBackground(GetMicIconTexture());
+            m_Dialogue = root.Q("dialogue");
+            m_DialogueRule = root.Q(className: "dialogue-rule");
+            m_DialogueSpeaker = root.Q<Label>("dialogue-speaker");
+            m_DialogueText = root.Q<Label>("dialogue-text");
+            if (m_DialogueText != null) m_DialogueText.enableRichText = true;
+            if (m_DialogueAudio == null)
+            {
+                m_DialogueAudio = gameObject.AddComponent<AudioSource>();
+                m_DialogueAudio.playOnAwake = false;
+                m_DialogueAudio.spatialBlend = 0f;
+            }
             m_LightRow = root.Q("light-row");
             m_LightFill = root.Q("light-fill");
             m_Resume = root.Q<Label>("resume-hint");
@@ -70,12 +111,14 @@ namespace Ashcombe.UI
             m_GameOver.style.display = DisplayStyle.None;
             PlayerCaughtHandler.ShowGameOver += ShowGameOver;
             GameState.Toast += ShowToast;
+            GameState.Dialogue += EnqueueDialogue;
         }
 
         void OnDisable()
         {
             PlayerCaughtHandler.ShowGameOver -= ShowGameOver;
             GameState.Toast -= ShowToast;
+            GameState.Dialogue -= EnqueueDialogue;
             if (m_Health != null) m_Health.Changed -= OnHealthChanged;
             if (m_Keys != null) m_Keys.Changed -= RebuildHotbar;
             if (m_Flashlight != null) m_Flashlight.Changed -= RebuildHotbar;
@@ -118,6 +161,13 @@ namespace Ashcombe.UI
             m_Heal = Mathf.MoveTowards(m_Heal, 0f, Time.deltaTime / flashFade);
             m_DamageFlash.style.opacity = m_Damage;
             m_HealFlash.style.opacity = m_Heal;
+            if (m_HidingVignette != null)
+            {
+                float targetV = m_Player.IsHidden && !scaring && !m_Health.IsDead ? 0.62f : 0f;
+                m_HidingFade = Mathf.MoveTowards(m_HidingFade, targetV, Time.deltaTime * 2.5f);
+                m_HidingVignette.style.opacity = m_HidingFade;
+            }
+            UpdateMicMeter(scaring);
 
             UpdateAim();
             UpdateEffigyTimer();
@@ -127,6 +177,8 @@ namespace Ashcombe.UI
 
             float t = m_ToastUntil - Time.unscaledTime;
             m_Toast.style.opacity = Mathf.Clamp01(t / 0.5f);
+
+            UpdateDialogue(scaring);
         }
 
         /// <summary>Crosshair, "[E] what it does" under it, and the held item's controls.</summary>
@@ -249,6 +301,195 @@ namespace Ashcombe.UI
             // Longer lines stay up longer (about 3 words a second).
             float read = message.Split(' ').Length / 3f;
             m_ToastUntil = Time.unscaledTime + Mathf.Max(toastSeconds, read);
+        }
+
+        void EnqueueDialogue(string speaker, string line, bool urgent)
+        {
+            if (string.IsNullOrEmpty(line) || m_Dialogue == null) return;
+            if (m_DialogueShowing && m_DialogueFullLine == line) return;
+            // Latest-wins: no stale FIFO queue delay; new dialogue replaces the previous line immediately.
+            ShowDialogueNow(speaker, line);
+        }
+
+        void ShowDialogueNow(string speaker, string line)
+        {
+            if (m_DialogueSpeaker != null)
+                m_DialogueSpeaker.text = string.IsNullOrEmpty(speaker) ? StoryText.ProtagonistLabel : speaker;
+            m_DialogueFullLine = line;
+            m_DialogueCharsShown = 0;
+            m_DialogueTickCounter = 0;
+            m_DialogueTypeTimer = 0f;
+            m_DialogueRuleAnim = 0f;
+            int words = line.Split(' ').Length;
+            // Crisp post-typing hold so lines never linger and pile up on new beats.
+            m_DialogueHoldRemaining = Mathf.Clamp(1.4f + words * 0.12f, 1.8f, 2.5f);
+            m_DialogueShowing = true;
+            if (m_DialogueRule != null) m_DialogueRule.style.scale = new Scale(new Vector3(0.12f, 1f, 1f));
+            ApplyDialogueTypedText();
+            PlayDialogueCue();
+        }
+
+        void ApplyDialogueTypedText()
+        {
+            if (m_DialogueText == null) return;
+            if (string.IsNullOrEmpty(m_DialogueFullLine))
+            {
+                m_DialogueText.text = "";
+                return;
+            }
+            if (m_DialogueCharsShown >= m_DialogueFullLine.Length)
+            {
+                m_DialogueText.text = m_DialogueFullLine;
+                return;
+            }
+            // Hide untyped characters via <alpha=#00> so centered text and divider width never jitter while typing.
+            m_DialogueText.text = m_DialogueFullLine.Substring(0, m_DialogueCharsShown)
+                                  + "<alpha=#00>"
+                                  + m_DialogueFullLine.Substring(m_DialogueCharsShown);
+        }
+
+        void UpdateDialogue(bool scaring)
+        {
+            if (m_Dialogue == null) return;
+            bool suppressed = scaring
+                              || CutsceneDirector.IsPlaying
+                              || EleanorReunionScreen.IsOpen
+                              || JournalScreen.IsOpen
+                              || PauseMenu.IsOpen
+                              || EndingScreen.IsShowing
+                              || EndingScreen.TruthCardShowing
+                              || (m_Health != null && m_Health.IsDead);
+
+            if (suppressed)
+            {
+                m_Dialogue.EnableInClassList("shown", false);
+                return;
+            }
+
+            if (m_DialogueShowing)
+            {
+                m_Dialogue.EnableInClassList("shown", true);
+
+                // Smooth horizontal line expansion from centre outward to catch the player's peripheral vision
+                if (m_DialogueRule != null && m_DialogueRuleAnim < 1f)
+                {
+                    m_DialogueRuleAnim = Mathf.MoveTowards(m_DialogueRuleAnim, 1f, Time.deltaTime / 0.34f);
+                    float ease = 1f - Mathf.Pow(1f - m_DialogueRuleAnim, 3f);
+                    m_DialogueRule.style.scale = new Scale(new Vector3(Mathf.Lerp(0.12f, 1f, ease), 1f, 1f));
+                }
+
+                if (m_DialogueCharsShown < m_DialogueFullLine.Length)
+                {
+                    m_DialogueTypeTimer -= Time.deltaTime;
+                    while (m_DialogueTypeTimer <= 0f && m_DialogueCharsShown < m_DialogueFullLine.Length)
+                    {
+                        char ch = m_DialogueFullLine[m_DialogueCharsShown++];
+                        float step = 1f / k_TypeCharsPerSecond;
+                        if (ch == '.' || ch == '?' || ch == '!') step *= 4.5f;
+                        else if (ch == ',') step *= 2.5f;
+                        m_DialogueTypeTimer += step;
+
+                        if (!char.IsWhiteSpace(ch))
+                        {
+                            m_DialogueTickCounter++;
+                            if (m_DialogueTickCounter % 2 == 1) PlayDialogueTick();
+                        }
+                    }
+                    ApplyDialogueTypedText();
+                }
+                else
+                {
+                    m_DialogueHoldRemaining -= Time.deltaTime;
+                    if (m_DialogueHoldRemaining <= 0f)
+                    {
+                        m_DialogueShowing = false;
+                        m_DialogueFullLine = "";
+                        m_DialogueEndedAt = Time.time;
+                        m_Dialogue.EnableInClassList("shown", false);
+                    }
+                }
+            }
+        }
+
+        void PlayDialogueCue()
+        {
+            var clip = GameAudio.Bank != null ? GameAudio.Bank.dialogueCue : null;
+            if (clip == null || m_DialogueAudio == null) return;
+            float vol = 0.55f * GameSettings.SfxVolume;
+            if (vol <= 0.001f) return;
+            m_DialogueAudio.pitch = Random.Range(0.97f, 1.03f);
+            m_DialogueAudio.PlayOneShot(clip, vol);
+        }
+
+        void PlayDialogueTick()
+        {
+            var clip = GameAudio.Bank != null ? GameAudio.Bank.dialogueTick : null;
+            if (clip == null || m_DialogueAudio == null) return;
+            float vol = 0.58f * GameSettings.SfxVolume;
+            if (vol <= 0.001f) return;
+            m_DialogueAudio.pitch = Random.Range(0.92f, 1.07f);
+            m_DialogueAudio.PlayOneShot(clip, vol);
+        }
+
+        void UpdateMicMeter(bool scaring)
+        {
+            if (m_MicMeter == null || m_Mic == null) return;
+            bool show = !scaring && m_Mic.IsActive;
+            m_MicMeter.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show) return;
+            if (m_MicFill != null) m_MicFill.style.height = Length.Percent(Mathf.Clamp01(m_Mic.Level) * 100f);
+            if (m_MicThreshold != null) m_MicThreshold.style.bottom = Length.Percent(m_Mic.alertThreshold * 100f);
+            m_MicMeter.EnableInClassList("loud", m_Mic.IsLoud);
+        }
+
+        /// <summary>Clean minimalist microphone icon texture (capsule + cradle + stand).</summary>
+        static Texture2D GetMicIconTexture()
+        {
+            if (s_MicIconTex != null) return s_MicIconTex;
+            const int s = 64;
+            s_MicIconTex = new Texture2D(s, s, TextureFormat.RGBA32, false)
+            {
+                name = "MicIcon",
+                wrapMode = TextureWrapMode.Clamp,
+                filterMode = FilterMode.Bilinear
+            };
+            var px = new Color[s * s];
+            for (int y = 0; y < s; y++)
+            {
+                for (int x = 0; x < s; x++)
+                {
+                    float u = (x + 0.5f) / s;
+                    float v = (y + 0.5f) / s; // 0 = bottom, 1 = top
+                    float cx = u - 0.5f;
+                    bool on = false;
+
+                    // Capsule head (rounded vertical pill: v in [0.42, 0.88], half-width 0.14)
+                    float capY = Mathf.Clamp(v, 0.54f, 0.76f);
+                    float capDist = Mathf.Sqrt(cx * cx + (v - capY) * (v - capY));
+                    if (capDist <= 0.135f) on = true;
+
+                    // U-cradle arc around lower half of capsule (centred at v=0.55, radius ~0.23, thickness 0.045)
+                    if (v <= 0.60f && v >= 0.30f)
+                    {
+                        float dy = v - 0.55f;
+                        float r = Mathf.Sqrt(cx * cx + dy * dy);
+                        if (Mathf.Abs(r - 0.235f) <= 0.032f && dy <= 0.05f) on = true;
+                    }
+                    // Vertical side arms of the U-cradle
+                    if (v >= 0.55f && v <= 0.62f && Mathf.Abs(Mathf.Abs(cx) - 0.235f) <= 0.032f) on = true;
+
+                    // Vertical stand stem (v in [0.16, 0.33])
+                    if (v >= 0.16f && v <= 0.33f && Mathf.Abs(cx) <= 0.035f) on = true;
+
+                    // Horizontal base bar (v in [0.12, 0.18], half-width 0.17)
+                    if (v >= 0.12f && v <= 0.18f && Mathf.Abs(cx) <= 0.17f) on = true;
+
+                    px[y * s + x] = on ? Color.white : Color.clear;
+                }
+            }
+            s_MicIconTex.SetPixels(px);
+            s_MicIconTex.Apply(false, true);
+            return s_MicIconTex;
         }
 
         void OnHealthChanged(float delta, Component source)

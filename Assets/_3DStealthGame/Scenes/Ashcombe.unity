@@ -1704,6 +1704,9 @@ MonoBehaviour:
   liberObject: {fileID: 1449794087}
   emberParticleMaterial: {fileID: 2100000, guid: c72e4afefd7db684b93758ed0fa55911,
     type: 2}
+  openingDuration: 5.2
+  openingFovDelta: -8
+  letterboxFraction: 0.075
   musicBoxDuration: 2.6
   unmakeDuration: 4.6
 --- !u!1001 &56094113
@@ -3280,6 +3283,7 @@ MonoBehaviour:
     ritualCode: 
     collected: []
     unlockedDoors: []
+    dialoguesSeen: []
 --- !u!1001 &134879071
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -5,13 +5,8 @@
     <ui:VisualElement name="hud-root" class="ah hud-root" picking-mode="Ignore">
         <ui:VisualElement name="damage-flash" class="flash flash-damage" picking-mode="Ignore" />
         <ui:VisualElement name="heal-flash" class="flash flash-heal" picking-mode="Ignore" />
+        <ui:VisualElement name="hiding-vignette" class="flash hiding-vignette" picking-mode="Ignore" />
         <ui:VisualElement name="bars" class="bars" picking-mode="Ignore">
-            <ui:VisualElement name="light-row" class="bar-row light-row" picking-mode="Ignore">
-                <ui:Label text="LIGHT" class="bar-label" picking-mode="Ignore" />
-                <ui:VisualElement class="bar bar-thin" picking-mode="Ignore">
-                    <ui:VisualElement name="light-fill" class="bar-fill light-fill" picking-mode="Ignore" />
-                </ui:VisualElement>
-            </ui:VisualElement>
             <ui:VisualElement class="bar-row" picking-mode="Ignore">
                 <ui:Label text="HP" class="bar-label" picking-mode="Ignore" />
                 <ui:VisualElement class="bar" picking-mode="Ignore">
@@ -24,6 +19,12 @@
                 <ui:Label text="STAMINA" class="bar-label" picking-mode="Ignore" />
                 <ui:VisualElement class="bar bar-thin" picking-mode="Ignore">
                     <ui:VisualElement name="stamina-fill" class="bar-fill stamina-fill" picking-mode="Ignore" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="light-row" class="bar-row light-row" picking-mode="Ignore">
+                <ui:Label text="LIGHT" class="bar-label" picking-mode="Ignore" />
+                <ui:VisualElement class="bar bar-thin" picking-mode="Ignore">
+                    <ui:VisualElement name="light-fill" class="bar-fill light-fill" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
@@ -42,6 +43,20 @@
             <ui:Label name="hold-drop" text="Drop" class="hint-text" picking-mode="Ignore" />
         </ui:VisualElement>
         <ui:VisualElement name="hotbar" class="hotbar" picking-mode="Ignore" />
+        <ui:VisualElement name="mic-meter" class="mic-meter" picking-mode="Ignore">
+            <ui:VisualElement name="mic-icon" class="mic-icon" picking-mode="Ignore" />
+            <ui:VisualElement class="mic-track" picking-mode="Ignore">
+                <ui:VisualElement name="mic-fill" class="mic-fill" picking-mode="Ignore" />
+                <ui:VisualElement name="mic-threshold" class="mic-threshold" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="dialogue" class="dialogue" picking-mode="Ignore">
+            <ui:VisualElement class="dialogue-box" picking-mode="Ignore">
+                <ui:Label name="dialogue-speaker" text="Yelena (You)" class="dialogue-speaker" picking-mode="Ignore" />
+                <ui:VisualElement class="dialogue-rule" picking-mode="Ignore" />
+                <ui:Label name="dialogue-text" text="" class="dialogue-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="inventory-screen" class="inventory-screen">
             <ui:VisualElement class="ah-panel inventory-panel">
                 <ui:Label text="Inventory" class="ah-title inventory-heading" />
@@ -111,6 +126,19 @@
                 <ui:Button name="choice-leave" text="Step out of the circle" class="ah-button altar-button altar-leave" />
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="eleanor-reunion" class="reunion">
+            <ui:VisualElement name="reunion-glow" class="reunion-glow" picking-mode="Ignore" />
+            <ui:VisualElement class="reunion-vignette" picking-mode="Ignore" />
+            <ui:VisualElement name="reunion-box" class="reunion-box" picking-mode="Ignore">
+                <ui:Label name="reunion-speaker" text="" class="reunion-speaker" picking-mode="Ignore" />
+                <ui:VisualElement name="reunion-rule" class="reunion-rule" picking-mode="Ignore" />
+                <ui:Label name="reunion-text" text="" class="reunion-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="reunion-footer" picking-mode="Ignore">
+                <ui:Label name="reunion-step" text="1 / 8" class="reunion-step" picking-mode="Ignore" />
+                <ui:Label name="reunion-hint" text="Click or [Space] to continue      [Esc] Skip" class="ah-hint reunion-hint" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="pause" class="pause">
             <ui:VisualElement name="pause-main" class="ah-panel pause-panel">
                 <ui:Label text="Paused" class="ah-title pause-title" />
@@ -123,24 +151,42 @@
             </ui:VisualElement>
             <ui:Instance template="Settings" name="pause-settings-panel" />
         </ui:VisualElement>
+        <ui:VisualElement name="cutscene-layer" class="cutscene-layer" picking-mode="Ignore">
+            <ui:VisualElement name="cutscene-veil" class="cutscene-veil" picking-mode="Ignore" />
+            <ui:VisualElement name="cutscene-bar-top" class="cutscene-bar cutscene-bar-top" picking-mode="Ignore" />
+            <ui:VisualElement name="cutscene-bar-bottom" class="cutscene-bar cutscene-bar-bottom" picking-mode="Ignore" />
+            <ui:VisualElement name="cutscene-caption" class="cutscene-caption" picking-mode="Ignore">
+                <ui:Label name="cutscene-speaker" text="" class="cutscene-speaker" picking-mode="Ignore" />
+                <ui:VisualElement name="cutscene-rule" class="cutscene-rule" picking-mode="Ignore" />
+                <ui:Label name="cutscene-text" text="" class="cutscene-text" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:Label name="cutscene-skip" text="[Space / Esc] Skip" class="ah-hint cutscene-skip" picking-mode="Ignore" />
+        </ui:VisualElement>
         <ui:VisualElement name="truth-card" class="truth-card">
             <ui:Label text="Unbound" class="ah-title truth-title" />
             <ui:Label name="truth-text" text="" class="truth-text" />
             <ui:Button name="truth-continue" text="Run" class="ah-button truth-button" />
         </ui:VisualElement>
         <ui:VisualElement name="ending" class="ending">
+            <ui:VisualElement class="ending-vignette" picking-mode="Ignore" />
             <ui:VisualElement class="ah-panel ending-art">
-                <ui:VisualElement name="ending-art-image" class="ending-art-image">
-                    <ui:Label name="ending-illustration" text="" class="ending-art-caption" />
+                <ui:VisualElement class="ending-art-clip">
+                    <ui:VisualElement name="ending-art-image" class="ending-art-image">
+                        <ui:Label name="ending-illustration" text="" class="ending-art-caption" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="ending-art-vignette" picking-mode="Ignore" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement class="ending-side">
+                <ui:Label name="ending-badge" text="NEW ENDING UNLOCKED" class="ending-badge" />
                 <ui:Label name="ending-game-title" text="Ashcombe Hall: Midnight Adieu" class="ending-game-title" />
                 <ui:Label name="ending-title" text="Escape" class="ah-title ending-title" />
                 <ui:Label name="ending-subtitle" text="" class="ending-subtitle" />
+                <ui:VisualElement name="ending-divider" class="ending-divider" />
                 <ui:Label name="ending-text" text="" class="ending-text" />
                 <ui:Label name="ending-rating" text="" class="ending-rating" />
-                <ui:VisualElement class="go-buttons">
+                <ui:Label name="ending-stats" text="" class="ending-stats" />
+                <ui:VisualElement name="ending-buttons" class="go-buttons">
                     <ui:Button name="ending-again" text="Play again" class="ah-button go-button" />
                     <ui:Button name="ending-quit" text="Main Menu" class="ah-button go-button" />
                 </ui:VisualElement>

@@ -18,12 +18,17 @@
     -unity-background-scale-mode: stretch-to-fill;
 }
 .flash-heal { background-color: rgba(60, 220, 120, 0.35); }
+.hiding-vignette {
+    background-image: url("project://database/Assets/_Project/UI/Vignette.png");
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0.95);
+    -unity-background-scale-mode: stretch-to-fill;
+}
 
 /* ---------- Bars ---------- */
 .bars {
     position: absolute;
     left: 40px;
-    bottom: 36px;
+    top: 24px;
     width: 440px;
 }
 
@@ -107,12 +112,13 @@
 
 .objective {
     position: absolute;
-    left: 40px;
+    right: 40px;
     top: 28px;
-    max-width: 640px;
+    max-width: 560px;
     color: var(--bone);
     font-size: 21px;
     -unity-font-style: italic;
+    -unity-text-align: upper-right;
     white-space: normal;
     text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.95);
 }
@@ -329,6 +335,99 @@
     -unity-text-align: middle-center;
 }
 
+/* ---------- Cutscene Overlay (Ending 3D cutscenes: letterbox, colored fade veil, caption) ---------- */
+.cutscene-layer {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    display: none;
+}
+
+.cutscene-veil {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(0, 0, 0);
+    opacity: 0;
+}
+
+.cutscene-bar {
+    position: absolute;
+    left: 0; right: 0;
+    height: 82px;
+    background-color: rgb(3, 2, 2);
+}
+
+.cutscene-bar-top {
+    top: 0;
+    border-bottom-width: 1px;
+    border-color: rgba(169, 13, 1, 0.35);
+}
+
+.cutscene-bar-bottom {
+    bottom: 0;
+    border-top-width: 1px;
+    border-color: rgba(169, 13, 1, 0.35);
+}
+
+.cutscene-caption {
+    position: absolute;
+    bottom: 112px;
+    align-self: center;
+    align-items: stretch;
+    max-width: 960px;
+    min-width: 480px;
+    padding: 0 24px;
+    opacity: 0;
+}
+
+.cutscene-speaker {
+    align-self: center;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: rgb(222, 180, 128);
+    text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.98);
+    margin-bottom: 8px;
+}
+
+.cutscene-rule {
+    width: 100%;
+    height: 2px;
+    background-color: rgba(185, 24, 12, 0.85);
+    margin-bottom: 12px;
+}
+
+.cutscene-text {
+    max-width: 960px;
+    font-size: 30px;
+    color: var(--bone);
+    -unity-font-style: italic;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    text-shadow: 2px 3px 8px rgba(0, 0, 0, 0.98);
+}
+
+/* Warm dawn / Eleanor farewell caption styling */
+.cutscene-layer.dawn-caption .cutscene-speaker {
+    color: rgb(28, 72, 46);
+    text-shadow: 0 1px 4px rgba(255, 250, 235, 0.85);
+}
+
+.cutscene-layer.dawn-caption .cutscene-rule {
+    background-color: rgba(45, 110, 72, 0.75);
+}
+
+.cutscene-layer.dawn-caption .cutscene-text {
+    color: rgb(26, 22, 18);
+    text-shadow: 0 1px 4px rgba(255, 248, 230, 0.9);
+}
+
+.cutscene-skip {
+    position: absolute;
+    right: 36px;
+    bottom: 26px;
+    font-size: 16px;
+    color: rgba(232, 220, 200, 0.72);
+}
+
 /* ---------- Truth card and endings ---------- */
 .truth-card, .ending {
     position: absolute;
@@ -346,6 +445,26 @@
     padding: 50px 70px;
 }
 
+.ending.mood-truth {
+    background-color: rgb(14, 10, 6);
+}
+
+.ending.mood-escape {
+    background-color: rgb(5, 7, 12);
+}
+
+.ending.mood-possessed {
+    background-color: rgb(12, 3, 3);
+}
+
+.ending-vignette {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-image: url("project://database/Assets/_Project/UI/Vignette.png");
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0.88);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
 .ending-side {
     width: 820px;
     margin-left: 50px;
@@ -355,7 +474,7 @@
 .truth-title { font-size: 110px; color: var(--bone); margin-bottom: 26px; }
 .truth-text, .ending-text {
     color: var(--bone);
-    font-size: 26px;
+    font-size: 25px;
     white-space: normal;
     -unity-text-align: middle-center;
     -unity-font-style: italic;
@@ -370,6 +489,11 @@
     background-color: rgb(14, 12, 16);
 }
 
+.ending-art-clip {
+    flex-grow: 1;
+    overflow: hidden;
+}
+
 .ending-art-image {
     flex-grow: 1;
     align-items: center;
@@ -377,11 +501,42 @@
     padding: 20px 40px 26px 40px;
     -unity-background-scale-mode: scale-and-crop;
 }
+
+.ending-art-vignette {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-image: url("project://database/Assets/_Project/UI/Vignette.png");
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0.55);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
 .ending-art-caption { color: var(--bone-dim); font-size: 19px; -unity-font-style: italic; white-space: normal; -unity-text-align: middle-center; }
-.ending-game-title { color: var(--bone-dim); font-size: 22px; letter-spacing: 3px; margin-bottom: -6px; }
-.ending-title { font-size: 110px; }
-.ending-subtitle { color: var(--bone); font-size: 30px; -unity-font-style: italic; margin-bottom: 22px; }
-.ending-rating { color: rgb(225, 190, 130); font-size: 25px; margin-top: 26px; margin-bottom: 30px; }
+.ending-badge {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: rgb(235, 198, 122);
+    border-width: 1px;
+    border-color: rgba(235, 198, 122, 0.55);
+    padding: 4px 14px;
+    margin-bottom: 12px;
+    display: none;
+}
+.ending-game-title { color: var(--bone-dim); font-size: 20px; letter-spacing: 3px; margin-bottom: -6px; }
+.ending-title { font-size: 108px; }
+.ending.mood-truth .ending-title { color: rgb(236, 198, 122); }
+.ending.mood-escape .ending-title { color: rgb(186, 206, 228); }
+.ending.mood-possessed .ending-title { color: var(--red-bright); }
+.ending-subtitle { color: var(--bone); font-size: 29px; -unity-font-style: italic; margin-bottom: 14px; }
+.ending-divider {
+    width: 320px;
+    height: 1px;
+    background-color: rgba(185, 24, 12, 0.72);
+    margin-bottom: 18px;
+}
+.ending.mood-truth .ending-divider { background-color: rgba(236, 198, 122, 0.65); }
+.ending.mood-escape .ending-divider { background-color: rgba(155, 182, 212, 0.65); }
+.ending-rating { color: rgb(225, 190, 130); font-size: 23px; margin-top: 22px; margin-bottom: 6px; -unity-text-align: middle-center; }
+.ending-stats { color: var(--bone-dim); font-size: 19px; margin-bottom: 26px; -unity-text-align: middle-center; }
 
 /* ---------- Crosshair, interaction prompt, held item ---------- */
 .crosshair {
@@ -446,10 +601,14 @@
     color: var(--red-bright);
 }
 
-/* Caught by the Effigy: nothing but the jumpscare (and the red flash). */
-.scaring .bars, .scaring .effigy-timer, .scaring .objective, .scaring .toast,
-.scaring .inventory, .scaring .crosshair, .scaring .interact, .scaring .hold-hint, .scaring .resume-hint {
+/* Caught by the Effigy or playing an ending cutscene: hide gameplay HUD cleanly. */
+.scaring .bars, .scaring .effigy-timer, .scaring .objective, .scaring .toast, .scaring .dialogue, .scaring .mic-meter,
+.scaring .inventory, .scaring .crosshair, .scaring .interact, .scaring .hold-hint, .scaring .resume-hint,
+.in-cutscene .bars, .in-cutscene .effigy-timer, .in-cutscene .objective, .in-cutscene .toast, .in-cutscene .dialogue,
+.in-cutscene .mic-meter, .in-cutscene .inventory, .in-cutscene .crosshair, .in-cutscene .interact, .in-cutscene .hold-hint,
+.in-cutscene .hotbar, .in-cutscene .resume-hint, .in-cutscene .hiding-vignette {
     display: none;
+    visibility: hidden;
 }
 
 /* Flashlight battery, above the health bar (owner). */
@@ -457,20 +616,20 @@
 .light-fill { background-color: rgb(235, 220, 150); }
 .light-fill.low { background-color: var(--red-bright); }
 
-/* 1 / 2 / 3 at the bottom centre: what is at hand; the one held is outlined. */
+/* 1 / 2 / 3 vertical dock on the right-middle edge: what is at hand; the one held is outlined. */
 .hotbar {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 34px;
-    flex-direction: row;
-    justify-content: center;
+    right: 36px;
+    top: 50%;
+    translate: 0 -50%;
+    flex-direction: column;
+    align-items: center;
 }
 
 .hot-slot {
     width: 74px;
     height: 74px;
-    margin: 0 6px;
+    margin: 6px 0;
     background-color: rgba(12, 10, 10, 0.7);
     border-width: 1px;
     border-color: rgb(70, 64, 58);
@@ -499,6 +658,63 @@
     width: 50px;
     height: 50px;
     -unity-background-scale-mode: scale-to-fit;
+}
+
+/* Vertical microphone meter on the left-middle edge (visible only while hiding with Mic enabled; no text hints). */
+.mic-meter {
+    position: absolute;
+    left: 36px;
+    top: 50%;
+    translate: 0 -50%;
+    flex-direction: column;
+    align-items: center;
+    display: none;
+}
+
+.mic-icon {
+    width: 28px;
+    height: 28px;
+    margin-bottom: 10px;
+    -unity-background-scale-mode: scale-to-fit;
+    -unity-background-image-tint-color: var(--bone);
+}
+
+.mic-meter.loud .mic-icon {
+    -unity-background-image-tint-color: var(--red-bright);
+}
+
+.mic-track {
+    width: 14px;
+    height: 184px;
+    background-color: rgba(10, 10, 10, 0.78);
+    border-width: 1px;
+    border-color: rgb(80, 74, 66);
+    border-radius: 3px;
+    justify-content: flex-end;
+    overflow: hidden;
+}
+
+.mic-meter.loud .mic-track {
+    border-color: var(--red-bright);
+}
+
+.mic-fill {
+    width: 100%;
+    height: 0%;
+    background-color: rgb(225, 210, 175);
+}
+
+.mic-meter.loud .mic-fill {
+    background-color: var(--red-bright);
+}
+
+.mic-threshold {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 30%;
+    height: 2px;
+    background-color: rgba(218, 0, 0, 0.75);
 }
 
 /* [R] Inventory: three at hand + a bag of four. The game keeps running. */
@@ -618,20 +834,166 @@
 
 .hold-hint {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 110px;
+    left: 40px;
+    bottom: 36px;
     flex-direction: row;
-    justify-content: center;
+    justify-content: flex-start;
     align-items: center;
     display: none;
 }
 
 .hint-text {
     font-size: 21px;
-    margin-right: 26px;
+    margin-right: 22px;
     color: var(--bone);
     text-shadow: 2px 2px 3px rgba(0, 0, 0, 0.95);
+}
+
+/* Yelena's inner monologue subtitle at bottom-centre (clean horror subtitle + full-width divider). */
+.dialogue {
+    position: absolute;
+    left: 220px;
+    right: 220px;
+    bottom: 48px;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    translate: 0 8px;
+    transition-property: opacity, translate;
+    transition-duration: 0.35s, 0.35s;
+    transition-timing-function: ease-out, ease-out;
+}
+
+.dialogue.shown {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.dialogue-box {
+    align-items: stretch;
+    max-width: 960px;
+}
+
+.dialogue-speaker {
+    align-self: center;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: rgb(222, 180, 128);
+    text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.98);
+    margin-bottom: 8px;
+}
+
+.dialogue-rule {
+    align-self: stretch;
+    height: 1px;
+    background-color: rgba(185, 24, 12, 0.85);
+    margin-bottom: 10px;
+}
+
+.dialogue-text {
+    max-width: 960px;
+    font-size: 30px;
+    color: var(--bone);
+    -unity-font-style: italic;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.98);
+}
+
+/* ---------- Eleanor Reunion Dialogue Cutscene ---------- */
+.reunion {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(2, 4, 3);
+    align-items: center;
+    justify-content: center;
+    display: none;
+    opacity: 0;
+}
+
+.reunion-glow {
+    position: absolute;
+    width: 1200px;
+    height: 1200px;
+    -unity-background-scale-mode: scale-to-fit;
+    opacity: 0.24;
+}
+
+.reunion-vignette {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-image: url("project://database/Assets/_Project/UI/Vignette.png");
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0.92);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.reunion-box {
+    position: absolute;
+    bottom: 48px;
+    align-self: center;
+    align-items: stretch;
+    max-width: 960px;
+    min-width: 520px;
+    padding: 0 24px;
+}
+
+.reunion-speaker {
+    align-self: center;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: rgb(222, 180, 128);
+    text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.98);
+    margin-bottom: 8px;
+}
+
+.reunion-rule {
+    align-self: stretch;
+    height: 1px;
+    background-color: rgba(185, 24, 12, 0.85);
+    margin-bottom: 12px;
+}
+
+.reunion-text {
+    max-width: 960px;
+    font-size: 30px;
+    color: var(--bone);
+    -unity-font-style: italic;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    text-shadow: 2px 3px 8px rgba(0, 0, 0, 0.98);
+}
+
+/* Ethereal pale emerald tint when Eleanor speaks */
+.reunion.eleanor .reunion-speaker {
+    color: rgb(142, 232, 174);
+}
+
+.reunion.eleanor .reunion-rule {
+    background-color: rgba(98, 212, 142, 0.72);
+}
+
+.reunion.eleanor .reunion-text {
+    color: rgb(218, 240, 224);
+}
+
+.reunion-footer {
+    position: absolute;
+    top: 28px;
+    right: 40px;
+    align-items: flex-end;
+    justify-content: flex-start;
+}
+
+.reunion-step {
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: rgba(210, 220, 212, 0.55);
+    margin-bottom: 4px;
+    -unity-text-align: middle-right;
+}
+
+.reunion-hint {
+    -unity-text-align: middle-right;
 }
 
 .resume-hint {
