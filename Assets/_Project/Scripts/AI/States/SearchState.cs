@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Ashcombe.World;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Ashcombe.AI.States
 {
@@ -35,7 +36,7 @@ namespace Ashcombe.AI.States
         public HidingSpot CurrentSpot { get; private set; }
 
         readonly Queue<HidingSpot> m_Spots = new Queue<HidingSpot>();
-        readonly List<HidingSpot> m_Candidates = new List<HidingSpot>();
+        readonly List<(HidingSpot spot, float score)> m_Candidates = new List<(HidingSpot, float)>();
         Phase m_Phase;
         float m_PhaseStart;
         float m_BaseYaw;
@@ -121,15 +122,46 @@ namespace Ashcombe.AI.States
             m_Candidates.Clear();
 
             Vector3 lkp = Brain.LastKnownPosition;
-            foreach (var spot in HidingSpot.All)
-                if (Vector3.Distance(spot.SearchPosition, lkp) <= Brain.hidingSpotSearchRadius)
-                    m_Candidates.Add(spot);
+            bool checkNav = Brain.Agent != null && Brain.Agent.isOnNavMesh;
+            float maxPathLen = Brain.hidingSpotSearchRadius * 2.2f;
+            var path = checkNav ? new NavMeshPath() : null;
 
-            m_Candidates.Sort((a, b) =>
-                Vector3.Distance(a.SearchPosition, lkp).CompareTo(Vector3.Distance(b.SearchPosition, lkp)));
+            foreach (var spot in HidingSpot.All)
+            {
+                if (spot == null) continue;
+                Vector3 sp = spot.SearchPosition;
+                float direct = Vector3.Distance(sp, lkp);
+                if (direct > Brain.hidingSpotSearchRadius) continue;
+
+                float score = direct;
+                if (checkNav)
+                {
+                    Vector3 target = NavMesh.SamplePosition(sp, out NavMeshHit hit, 2f, NavMesh.AllAreas) ? hit.position : sp;
+                    if (!Brain.Agent.CalculatePath(target, path) || path.status != NavMeshPathStatus.PathComplete)
+                        continue; // unreachable (e.g. behind a locked door)
+
+                    float pathLen = PathLength(path);
+                    if (pathLen > maxPathLen)
+                        continue; // behind a wall in a distant wing
+                    score = direct + pathLen * 0.25f;
+                }
+                m_Candidates.Add((spot, score));
+            }
+
+            m_Candidates.Sort((a, b) => a.score.CompareTo(b.score));
 
             for (int i = 0; i < m_Candidates.Count && i < Brain.WardrobesToCheck; i++)
-                m_Spots.Enqueue(m_Candidates[i]);
+                m_Spots.Enqueue(m_Candidates[i].spot);
+        }
+
+        static float PathLength(NavMeshPath path)
+        {
+            var corners = path.corners;
+            if (corners == null || corners.Length < 2) return 0f;
+            float sum = 0f;
+            for (int i = 1; i < corners.Length; i++)
+                sum += Vector3.Distance(corners[i - 1], corners[i]);
+            return sum;
         }
 
         bool NextSpot()

@@ -76,7 +76,7 @@ namespace Ashcombe.AI
         [Tooltip("Hearing-only hunters (the Effigy): open wardrobes only if the player's last sound came from this close. 0 = any player trace.")]
         public float wardrobeHearingRange;
         [Tooltip("Seconds a lost sighting still counts as 'saw them vanish'.")]
-        public float sawVanishMemory = 8f;
+        public float sawVanishMemory = 10f;
 
         [Header("Catch")]
         public float catchDistance = 1.5f;
@@ -321,9 +321,39 @@ namespace Ashcombe.AI
             if (Agent.isOnNavMesh) Agent.Warp(position);
             else transform.position = position;
             Suspicion.Set(0f);
+            WardrobeVoiceHeardUntil = -999f;
             PatrolDirection = 1;
             if (route != null && route.Count > 0) PatrolIndex = route.NearestIndex(position);
             ChangeState(GhostStateId.Patrol);
+        }
+
+        /// <summary>Until this time the enemy clearly heard a player voice coming from inside a wardrobe (mic > threshold).</summary>
+        public float WardrobeVoiceHeardUntil { get; private set; } = -999f;
+        public bool HeardWardrobeVoice => Time.time <= WardrobeVoiceHeardUntil;
+
+        /// <summary>
+        /// Called by <see cref="PlayerMicrophone"/> when a voice spike from inside a wardrobe reaches this enemy:
+        /// allows both Volac and Effigy to open the wardrobe upon arrival (or immediately if already searching nearby).
+        /// </summary>
+        public void MarkWardrobeVoiceHeard(Vector3 wardrobePos, float memorySeconds = 12f)
+        {
+            if (CurrentStateId == GhostStateId.Caught) return;
+            WardrobeVoiceHeardUntil = Time.time + Mathf.Max(2f, memorySeconds);
+            LastKnownPosition = wardrobePos;
+            SearchHidingSpots = true;
+
+            // Ensure even a brief mic spike raises enough suspicion to investigate the wardrobe.
+            if (Suspicion != null)
+                Suspicion.AddExternal(Mathf.Max(0f, suspiciousThreshold + 18f - Suspicion.Value), Suspicion.noiseCap, wardrobePos, playerTrace: true);
+
+            // If already searching without opening a spot yet, either open immediately (if right outside) or hurry over.
+            if (CurrentStateId == GhostStateId.Search && m_Current is SearchState search && search.CurrentSpot == null)
+            {
+                if (Vector3.Distance(transform.position, wardrobePos) <= 4f)
+                    BeginSearch(wardrobePos, Mathf.Max(shortSearchDuration, 10f), shortSearchRadius, checkHidingSpots: true);
+                else
+                    ChangeState(GhostStateId.Investigate);
+            }
         }
 
         public void BeginSearch(Vector3 center, float duration, float radius, bool checkHidingSpots)
@@ -340,6 +370,7 @@ namespace Ashcombe.AI
 
         bool MayOpenWardrobes()
         {
+            if (HeardWardrobeVoice) return true;
             if (wardrobesNeedSight) return SawPlayerVanish;
             if (wardrobeHearingRange > 0f)
                 return SawPlayerVanish || (Suspicion.LastStimulusIsPlayerTrace && Suspicion.StimulusDistance <= wardrobeHearingRange);

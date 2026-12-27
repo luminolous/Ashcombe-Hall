@@ -58,8 +58,8 @@ namespace Ashcombe.UI
                 return;
             }
 
-            // A screen that closed on this same Esc (journal, keypad, altar) still counts as busy.
-            bool locked = player == null || player.InputLocked;
+            // A screen that closed on this same Esc (journal, keypad, altar, reunion) still counts as busy.
+            bool locked = player == null || player.InputLocked || CutsceneDirector.IsPlaying || EleanorReunionScreen.IsOpen;
             bool busy = locked || m_LockedLastFrame || EndingScreen.IsShowing || EndingScreen.TruthCardShowing
                         || PlayerHealth.Of(player.gameObject).IsDead;
             m_LockedLastFrame = locked;

@@ -13,11 +13,12 @@ namespace Ashcombe.Core
         const string k_Prefix = "Ashcombe.Settings.";
 
         public const float MinMouse = 0.25f, MaxMouse = 3f;
+        public const float MinMicSens = 1f, MaxMicSens = 2.5f;
 
         public static event Action Changed;
 
         static bool s_Loaded;
-        static float s_Music, s_Sfx, s_Mouse, s_Brightness;
+        static float s_Music, s_Sfx, s_Mouse, s_Brightness, s_MicSensitivity;
         static bool s_Fullscreen;
 
         /// <summary>0..1, multiplies the menu and ending music.</summary>
@@ -45,6 +46,13 @@ namespace Ashcombe.Core
             }
         }
 
+        /// <summary>Multiplier on microphone input gain while hiding (1.0x–2.5x; cannot be lowered below 1.0x).</summary>
+        public static float MicSensitivity
+        {
+            get { Load(); return s_MicSensitivity; }
+            set => Set(ref s_MicSensitivity, Mathf.Clamp(value, MinMicSens, MaxMicSens), "MicSensitivity");
+        }
+
         /// <summary>Exposure in EV for the brightness slider (-1..+1 → -1.2..+1.5 EV).</summary>
         public static float PostExposure => Brightness < 0f ? Brightness * 1.2f : Brightness * 1.5f;
 
@@ -52,7 +60,8 @@ namespace Ashcombe.Core
 
         public static void ResetToDefaults()
         {
-            foreach (var k in new[] { "Music", "Sfx", "Mouse", "Brightness", "Fullscreen" }) PlayerPrefs.DeleteKey(k_Prefix + k);
+            foreach (var k in new[] { "Music", "Sfx", "Mouse", "Brightness", "Fullscreen", "MicSensitivity" })
+                PlayerPrefs.DeleteKey(k_Prefix + k);
             s_Loaded = false;
             Load();
             Changed?.Invoke();
@@ -67,6 +76,7 @@ namespace Ashcombe.Core
             s_Mouse = PlayerPrefs.GetFloat(k_Prefix + "Mouse", 1f);
             s_Brightness = PlayerPrefs.GetFloat(k_Prefix + "Brightness", 0f);
             s_Fullscreen = PlayerPrefs.GetInt(k_Prefix + "Fullscreen", 1) == 1;
+            s_MicSensitivity = Mathf.Clamp(PlayerPrefs.GetFloat(k_Prefix + "MicSensitivity", 1f), MinMicSens, MaxMicSens);
         }
 
         static void Set(ref float field, float value, string key)

@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using Ashcombe.Core;
+using Ashcombe.World;
 using UnityEngine;
 
 namespace Ashcombe.Player
@@ -87,6 +89,8 @@ namespace Ashcombe.Player
         public float crouchHeight = 1.65f;
         public float standingEyeHeight = 2.4f;
         public float crouchEyeHeight = 1.45f;
+        [Tooltip("Eye height while hiding inside a wardrobe (aligned with the slatted door peepholes).")]
+        public float hidingEyeHeight = 1.85f;
         public float heightLerpSpeed = 10f;
         public float acceleration = 12f;
 
@@ -96,6 +100,8 @@ namespace Ashcombe.Player
         public Gait CurrentGait { get; private set; } = Gait.Walk;
         public bool IsMoving { get; private set; }
         public bool IsHidden { get; private set; }
+        public bool IsGlancing => m_Glancing;
+        public bool IsThrownFromWardrobe { get; private set; }
         public bool IsCrouching => CurrentGait == Gait.Crouch;
         public GaitSettings CurrentSettings => SettingsFor(CurrentGait);
 
@@ -139,6 +145,10 @@ namespace Ashcombe.Player
         float m_LastStaminaUse = -999f;
         float m_AirTime;
         bool m_WasGrounded = true;
+        bool m_Glancing;
+        Vector3 m_GlanceTarget;
+        float m_GlanceElapsed, m_GlanceDuration, m_GlanceFovDelta;
+        float m_GlanceStartYaw, m_GlanceStartPitch;
 
         void Awake()
         {
@@ -178,6 +188,7 @@ namespace Ashcombe.Player
             {
                 IsMoving = false;
                 m_Velocity = Vector3.zero;
+                m_EyeHeight = Mathf.Lerp(m_EyeHeight, hidingEyeHeight, 1f - Mathf.Exp(-heightLerpSpeed * Time.deltaTime));
                 UpdateStamina(); // catching your breath in the wardrobe
                 UpdateCamera();
                 return;
@@ -193,10 +204,59 @@ namespace Ashcombe.Player
             UpdateCamera();
         }
 
+        /// <summary>
+        /// Smoothly turns Yelena's view toward a discovery target (candle, music box, Eleanor's card, Eleanor)
+        /// with a subtle focus zoom, without locking movement or snapping back afterwards.
+        /// </summary>
+        public void GlanceAt(Vector3 worldTarget, float duration = 1.25f, float fovDelta = -3.5f)
+        {
+            if (InputLocked || IsHidden) return;
+            m_Glancing = true;
+            m_GlanceTarget = worldTarget;
+            m_GlanceElapsed = 0f;
+            m_GlanceDuration = Mathf.Max(0.35f, duration);
+            m_GlanceFovDelta = fovDelta;
+            m_GlanceStartYaw = m_Yaw;
+            m_GlanceStartPitch = m_Pitch;
+        }
+
+        public void CancelGlance() => m_Glancing = false;
+
         // ---------- Look ----------
 
         void UpdateLook()
         {
+            if (m_Glancing)
+            {
+                // Yield immediately if the player turns away sharply or sprints
+                if (m_Input != null && (m_Input.LookMouse.sqrMagnitude > 320f || m_Input.SprintHeld))
+                {
+                    m_Glancing = false;
+                }
+                else
+                {
+                    m_GlanceElapsed += Time.deltaTime;
+                    float u = Mathf.Clamp01(m_GlanceElapsed / m_GlanceDuration);
+                    Vector3 dir = m_GlanceTarget - EyePosition;
+                    if (dir.sqrMagnitude > 0.001f)
+                    {
+                        float targetYaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
+                        float horiz = Mathf.Sqrt(dir.x * dir.x + dir.z * dir.z);
+                        float targetPitch = Mathf.Clamp(-Mathf.Atan2(dir.y, Mathf.Max(0.001f, horiz)) * Mathf.Rad2Deg, -pitchLimit, pitchLimit);
+
+                        // Quintic ease into focus over the first 60%, then softly hold focus
+                        float turnT = Mathf.Clamp01(u / 0.62f);
+                        float ease = turnT * turnT * turnT * (turnT * (turnT * 6f - 15f) + 10f);
+                        float yawDelta = Mathf.DeltaAngle(m_GlanceStartYaw, targetYaw);
+                        m_Yaw = m_GlanceStartYaw + yawDelta * ease;
+                        m_Pitch = Mathf.Lerp(m_GlanceStartPitch, targetPitch, ease);
+                        transform.rotation = Quaternion.Euler(0f, m_Yaw, 0f);
+                    }
+                    if (u >= 1f) m_Glancing = false;
+                    return;
+                }
+            }
+
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
             Vector2 look = (m_Input.LookMouse * mouseSensitivity + m_Input.LookStick * (stickSensitivity * Time.deltaTime))
@@ -395,8 +455,11 @@ namespace Ashcombe.Player
             }
             if (m_Camera != null)
             {
-                float fov = m_BaseFov + (CurrentGait == Gait.Run && IsMoving ? sprintFovBoost : 0f);
-                m_Camera.fieldOfView = Mathf.Lerp(m_Camera.fieldOfView, fov, 1f - Mathf.Exp(-5f * dt));
+                float glanceFov = m_Glancing
+                    ? m_GlanceFovDelta * Mathf.Sin(Mathf.Clamp01(m_GlanceElapsed / Mathf.Max(0.01f, m_GlanceDuration)) * Mathf.PI)
+                    : 0f;
+                float fov = m_BaseFov + (CurrentGait == Gait.Run && IsMoving ? sprintFovBoost : 0f) + glanceFov;
+                m_Camera.fieldOfView = Mathf.Lerp(m_Camera.fieldOfView, fov, 1f - Mathf.Exp(-6f * dt));
             }
         }
 
@@ -454,6 +517,7 @@ namespace Ashcombe.Player
         public void Teleport(Vector3 position, Quaternion rotation)
         {
             if (IsHidden) return;
+            CancelGlance();
 
             bool wasEnabled = m_Controller.enabled;
             m_Controller.enabled = false;
@@ -472,6 +536,7 @@ namespace Ashcombe.Player
         public void EnterHiding(Component spot, Vector3 insidePosition, Vector3 facing)
         {
             if (IsHidden) return;
+            CancelGlance();
 
             IsHidden = true;
             IsMoving = false;
@@ -491,6 +556,8 @@ namespace Ashcombe.Player
             }
             m_HiddenYawCentre = m_Yaw;
             m_Pitch = 0f;
+            m_EyeHeight = hidingEyeHeight;
+            UpdateCamera();
 
             OnHiddenChanged?.Invoke(true);
         }
@@ -500,12 +567,192 @@ namespace Ashcombe.Player
             if (!IsHidden) return;
 
             m_Yaw = exitRotation.eulerAngles.y;
+            m_Pitch = 0f;
             transform.SetPositionAndRotation(exitPosition, Quaternion.Euler(0f, m_Yaw, 0f));
             m_Controller.enabled = true;
 
             IsHidden = false;
             CurrentHideSpot = null;
             OnHiddenChanged?.Invoke(false);
+        }
+
+        /// <summary>
+        /// Cinematic sequence when a Volac catches Yelena inside a wardrobe: flings the doors open, throws her
+        /// out onto the room floor staring up at the hovering Volac, waits while it bursts, then scrambles back up.
+        /// Runs on PlayerController so the recovery completes cleanly after the Volac deactivates.
+        /// </summary>
+        public void PlayWardrobeThrowOut(HidingSpot spot, Transform attacker, float postFloorHold, Action onLandedOnFloor)
+        {
+            if (IsThrownFromWardrobe || spot == null)
+            {
+                onLandedOnFloor?.Invoke();
+                return;
+            }
+            StartCoroutine(WardrobeThrowSequence(spot, attacker, postFloorHold, onLandedOnFloor));
+        }
+
+        IEnumerator WardrobeThrowSequence(HidingSpot spot, Transform attacker, float postFloorHold, Action onLandedOnFloor)
+        {
+            IsThrownFromWardrobe = true;
+            CancelGlance();
+            InputLocked = true;
+            IsMoving = false;
+            m_Velocity = Vector3.zero;
+            if (footstepAudio != null && footstepAudio.isPlaying) footstepAudio.Stop();
+
+            var health = PlayerHealth.Of(gameObject);
+            var cam = cameraPivot != null ? cameraPivot.GetComponentInChildren<Camera>() : null;
+            Vector3 camRestLocal = cam != null ? cam.transform.localPosition : Vector3.zero;
+
+            // Phase 1: Doors fling wide open; brief shock rattle facing the Volac outside
+            spot.ForceOpenDoors();
+            Vector3 startPos = transform.position;
+            const float doorPhase = 0.24f;
+            for (float t = 0f; t < doorPhase; t += Time.deltaTime)
+            {
+                if (cam != null)
+                    cam.transform.localPosition = camRestLocal + UnityEngine.Random.insideUnitSphere * 0.024f;
+                yield return null;
+            }
+            if (cam != null) cam.transform.localPosition = camRestLocal;
+
+            // Phase 2: Thrown out of the wardrobe onto a guaranteed clear floor spot, rolling & looking up at the Volac
+            Pose exit = spot.ForceEject(this);
+            Vector3 outDir = exit.rotation * Vector3.forward;
+            outDir.y = 0f;
+            outDir = outDir.sqrMagnitude > 0.001f ? outDir.normalized : transform.forward;
+
+            // Push slightly farther into the room if clear (never through walls or furniture)
+            Vector3 landPos = exit.position;
+            const float extraThrow = 0.55f;
+            int solid = GameLayers.SolidMask;
+            if (!Physics.SphereCast(exit.position + Vector3.up * 1.1f, 0.42f, outDir, out _, extraThrow + 0.15f, solid, QueryTriggerInteraction.Ignore))
+                landPos = exit.position + outDir * extraThrow;
+
+            // Face back toward the Volac / wardrobe while landing on your back-side
+            Vector3 lookSource = attacker != null ? attacker.position : spot.InsidePosition;
+            Vector3 faceDir = lookSource - landPos;
+            faceDir.y = 0f;
+            Quaternion landBodyRot = faceDir.sqrMagnitude > 0.001f
+                ? Quaternion.LookRotation(faceDir.normalized)
+                : Quaternion.LookRotation(-outDir);
+            Quaternion startBodyRot = transform.rotation;
+
+            float floorEye = 0.38f;
+            float startEye = hidingEyeHeight;
+            const float fallDur = 0.54f;
+            bool thudPlayed = false;
+
+            m_Controller.enabled = false;
+            for (float t = 0f; t < fallDur; t += Time.deltaTime)
+            {
+                float u = Mathf.Clamp01(t / fallDur);
+                float slide = 1f - Mathf.Pow(1f - u, 2.4f);
+                transform.position = Vector3.Lerp(startPos, landPos, slide);
+                transform.rotation = Quaternion.Slerp(startBodyRot, landBodyRot, Mathf.SmoothStep(0f, 1f, u));
+
+                // Gravity drop + subtle impact bounce
+                float drop;
+                if (u < 0.78f)
+                {
+                    float g = u / 0.78f;
+                    drop = g * g;
+                }
+                else
+                {
+                    if (!thudPlayed)
+                    {
+                        thudPlayed = true;
+                        var clip = GameAudio.Bank != null ? GameAudio.Bank.bodyFall : null;
+                        if (clip != null) GameAudio.Play2D(clip, 0.9f);
+                    }
+                    float b = (u - 0.78f) / 0.22f;
+                    drop = 1f - Mathf.Sin(b * Mathf.PI) * 0.07f;
+                }
+
+                float eyeY = Mathf.LerpUnclamped(startEye, floorEye, drop);
+                float pitch = Mathf.Lerp(0f, -26f, Mathf.SmoothStep(0f, 1f, u));
+                float roll = Mathf.Lerp(0f, 26f, Mathf.SmoothStep(0f, 1f, u));
+                if (cameraPivot != null)
+                {
+                    cameraPivot.localPosition = new Vector3(0f, eyeY, 0f);
+                    cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, roll);
+                }
+                if (cam != null)
+                {
+                    float shake = u >= 0.78f ? (1f - (u - 0.78f) / 0.22f) * 0.045f : 0.015f;
+                    cam.transform.localPosition = camRestLocal + UnityEngine.Random.insideUnitSphere * shake;
+                }
+                yield return null;
+            }
+
+            transform.SetPositionAndRotation(landPos, landBodyRot);
+            m_Controller.enabled = true;
+            if (cam != null) cam.transform.localPosition = camRestLocal;
+
+            // Signal the Volac that Yelena has hit the floor -> it swells and bursts right above her!
+            onLandedOnFloor?.Invoke();
+
+            // Phase 3: Lie on the floor staring up at the Volac while it swells and explodes
+            float hold = Mathf.Max(0.25f, postFloorHold);
+            for (float t = 0f; t < hold; t += Time.deltaTime)
+            {
+                if (health != null && health.IsDead)
+                {
+                    IsThrownFromWardrobe = false;
+                    yield break; // PlayerCaughtHandler takes over from the floor
+                }
+                if (attacker != null && attacker.gameObject.activeInHierarchy && cameraPivot != null)
+                {
+                    Vector3 aim = (attacker.position + Vector3.up * 1.45f) - cameraPivot.position;
+                    if (aim.sqrMagnitude > 0.01f)
+                    {
+                        Quaternion targetLook = Quaternion.LookRotation(aim.normalized) * Quaternion.Euler(0f, 0f, 26f);
+                        cameraPivot.rotation = Quaternion.Slerp(cameraPivot.rotation, targetLook, 1f - Mathf.Exp(-10f * Time.deltaTime));
+                    }
+                }
+                if (cam != null)
+                    cam.transform.localPosition = camRestLocal + UnityEngine.Random.insideUnitSphere * 0.014f;
+                yield return null;
+            }
+            if (cam != null) cam.transform.localPosition = camRestLocal;
+
+            if (health != null && health.IsDead)
+            {
+                IsThrownFromWardrobe = false;
+                yield break;
+            }
+
+            // Phase 4: Survived the burst -> scramble smoothly back up to standing FPS control
+            const float standDur = 0.56f;
+            float riseFromY = cameraPivot != null ? cameraPivot.localPosition.y : floorEye;
+            Quaternion riseFromRot = cameraPivot != null ? cameraPivot.localRotation : Quaternion.Euler(-26f, 0f, 26f);
+            for (float t = 0f; t < standDur; t += Time.deltaTime)
+            {
+                if (health != null && health.IsDead)
+                {
+                    IsThrownFromWardrobe = false;
+                    yield break;
+                }
+                float u = Mathf.Clamp01(t / standDur);
+                float ease = u * u * u * (u * (u * 6f - 15f) + 10f);
+                float wobble = Mathf.Sin(u * Mathf.PI) * 0.045f;
+                if (cameraPivot != null)
+                {
+                    cameraPivot.localPosition = new Vector3(wobble, Mathf.Lerp(riseFromY, standingEyeHeight, ease), 0f);
+                    cameraPivot.localRotation = Quaternion.Slerp(riseFromRot, Quaternion.identity, ease);
+                }
+                yield return null;
+            }
+
+            m_Yaw = transform.eulerAngles.y;
+            m_Pitch = 0f;
+            m_EyeHeight = standingEyeHeight;
+            m_Roll = 0f;
+            UpdateCamera();
+            InputLocked = false;
+            LockCursor(true);
+            IsThrownFromWardrobe = false;
         }
     }
 }

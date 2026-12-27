@@ -96,11 +96,17 @@ namespace Ashcombe.Player
             m_Message = message;
 
             var controller = GetComponent<PlayerController>();
+            var effigy = killer != null ? killer.GetComponent<Ashcombe.AI.MobAnimator>() : null;
+
+            // If caught inside a wardrobe (e.g. Effigy opening the doors), eject the player cleanly
+            // onto the floor outside before the jumpscare lift & fall so the camera never clips into the wardrobe box.
+            if (controller != null && controller.IsHidden && controller.CurrentHideSpot is Ashcombe.World.HidingSpot spot)
+                spot.ForceEject(controller);
+
             foreach (var mb in GetComponents<MonoBehaviour>())
                 if (mb is PlayerController || mb is PlayerInteractor || mb is PlayerThrower)
                     mb.enabled = false;
 
-            var effigy = killer != null ? killer.GetComponent<Ashcombe.AI.MobAnimator>() : null;
             if (effigy != null && controller.cameraPivot != null) StartCoroutine(Jumpscare(controller.cameraPivot, effigy.GetComponent<Ashcombe.AI.GhostBrain>()));
             else StartCoroutine(Sequence(controller.cameraPivot, killer != null ? killer.transform : null));
         }

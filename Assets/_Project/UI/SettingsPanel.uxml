@@ -22,6 +22,10 @@
         <ui:VisualElement class="settings-row">
             <ui:Toggle name="settings-fullscreen" label="Fullscreen" class="ah-toggle" />
         </ui:VisualElement>
+        <ui:VisualElement class="settings-row">
+            <ui:Slider name="settings-mic-sens" label="Mic sensitivity" low-value="1" high-value="2.5" class="ah-slider settings-slider" />
+            <ui:Label name="settings-mic-sens-value" text="1.0x" class="ah-value" />
+        </ui:VisualElement>
         <ui:VisualElement class="settings-buttons">
             <ui:Button name="settings-reset" text="Defaults" class="ah-button ah-button-small" />
             <ui:Button name="settings-back" text="Back" class="ah-button ah-button-small" />

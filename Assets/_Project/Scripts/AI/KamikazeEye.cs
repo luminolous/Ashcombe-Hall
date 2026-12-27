@@ -1,6 +1,7 @@
 using System.Collections;
 using Ashcombe.Core;
 using Ashcombe.Player;
+using Ashcombe.World;
 using UnityEngine;
 
 namespace Ashcombe.AI
@@ -98,15 +99,40 @@ namespace Ashcombe.AI
 
         IEnumerator Burst()
         {
+            var player = PlayerController.Instance;
+            bool fromWardrobe = player != null && player.IsHidden && player.CurrentHideSpot is HidingSpot;
+
+            if (fromWardrobe)
+            {
+                var spot = (HidingSpot)player.CurrentHideSpot;
+                // Position the Volac right outside the wardrobe opening facing inward so it looms as the doors fly open.
+                Pose exit = spot.ExitPose;
+                Vector3 loomPos = exit.position + (exit.rotation * Vector3.forward) * 0.25f;
+                if (m_Brain.Agent != null && m_Brain.Agent.isOnNavMesh) m_Brain.Agent.Warp(loomPos);
+                else transform.position = loomPos;
+                Vector3 toWardrobe = spot.InsidePosition - transform.position;
+                toWardrobe.y = 0f;
+                if (toWardrobe.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(toWardrobe.normalized);
+
+                bool landed = false;
+                player.PlayWardrobeThrowOut(spot, transform, windUp + 0.24f, () => landed = true);
+                while (!landed)
+                {
+                    if (player != null) m_Brain.FaceTowards(player.transform.position);
+                    yield return null;
+                }
+            }
+
             for (float t = 0f; t < 1f; t += Time.deltaTime / Mathf.Max(0.01f, windUp))
             {
+                if (fromWardrobe && player != null) m_Brain.FaceTowards(player.transform.position);
                 if (model != null) model.localScale = m_ModelScale * (1f + 0.6f * t * t);
                 yield return null;
             }
 
             Vector3 at = transform.position + Vector3.up * m_Brain.Perception.eyeHeight * 0.8f;
-            var player = PlayerController.Instance;
-            if (player != null && Vector3.Distance(player.transform.position, transform.position) <= blastRadius)
+            float hitRadius = fromWardrobe ? Mathf.Max(blastRadius, 4.2f) : blastRadius;
+            if (player != null && Vector3.Distance(player.transform.position, transform.position) <= hitRadius)
                 PlayerHealth.Of(player.gameObject).DamageFraction(damageFraction, this, "The eye burst in your face.");
 
             NoiseSystem.Emit(at, burstNoiseRadius, NoiseType.Impact, gameObject, playerTrace: false);
