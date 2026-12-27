@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using Ashcombe.Core;
+using Ashcombe.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -62,14 +63,18 @@ namespace Ashcombe.UI
             "Read every note. Not every rule is true.",
         };
 
-        VisualElement m_Root, m_Fade, m_LoadingFill;
+        VisualElement m_Root, m_Fade, m_LoadingFill, m_IntroScreen;
         VisualElement[] m_Pages, m_IntroPages;
-        Label m_EndingsCount, m_LoadingText;
+        Label m_EndingsCount, m_LoadingText, m_IntroStep;
         SettingsPanel m_Settings;
-        AudioSource m_Ui;
+        AudioSource m_Ui, m_IntroSfx;
+        MenuBackdrop m_Backdrop;
+        Coroutine m_RevealRoutine;
         AsyncOperation m_Load;
         float m_PageShownAt;
         float m_MusicLevel, m_MusicGoal, m_MusicFadeSeconds = 2.5f;
+
+        static readonly string[] k_IntroSteps = { "I  ·  III", "II  ·  III", "III  ·  III" };
 
         void OnEnable()
         {
@@ -80,11 +85,14 @@ namespace Ashcombe.UI
                 m_Root.Q("settings-screen"), m_Root.Q("intro-screen"), m_Root.Q("loading-screen"),
                 m_Root.Q("difficulty-screen")
             };
+            m_IntroScreen = m_Root.Q("intro-screen");
             m_IntroPages = new[] { m_Root.Q("intro-1"), m_Root.Q("intro-2"), m_Root.Q("intro-3") };
+            m_IntroStep = m_Root.Q<Label>("intro-step");
             m_Fade = m_Root.Q("menu-fade");
             m_LoadingFill = m_Root.Q("loading-fill");
             m_LoadingText = m_Root.Q<Label>("loading-text");
             m_EndingsCount = m_Root.Q<Label>("endings-count");
+            m_Backdrop = FindAnyObjectByType<MenuBackdrop>();
 
             m_Root.Q<Button>("menu-play").clicked += () => Show(Page.Difficulty);
             m_Root.Q<Button>("difficulty-back").clicked += () => Show(Page.Title);
@@ -102,11 +110,21 @@ namespace Ashcombe.UI
             m_Root.Q<Label>("intro-letter").text = StoryText.IntroLetter;
             m_Root.Q<Label>("intro-sign").text = StoryText.IntroLetterSign;
             m_Root.Q<Label>("intro-narration").text = StoryText.IntroNarration;
-            m_Root.Q<Label>("intro-objective").text = StoryText.IntroObjective.Replace(". ", ".\n");
+            string objectiveLines = StoryText.IntroObjective.Replace(". ", ".\n");
+            m_Root.Q<Label>("intro-objective").text = objectiveLines;
+            var objParts = objectiveLines.Split('\n');
+            for (int i = 0; i < 3; i++)
+            {
+                var lbl = m_Root.Q<Label>($"intro-obj-{i + 1}");
+                if (lbl != null) lbl.text = i < objParts.Length ? objParts[i] : "";
+            }
 
             m_Ui = gameObject.AddComponent<AudioSource>();
             m_Ui.playOnAwake = false;
             m_Ui.spatialBlend = 0f;
+            m_IntroSfx = gameObject.AddComponent<AudioSource>();
+            m_IntroSfx.playOnAwake = false;
+            m_IntroSfx.spatialBlend = 0f;
             m_Root.Query<Button>().ForEach(b =>
             {
                 b.RegisterCallback<ClickEvent>(_ => PlayUi(bank != null ? bank.uiClick : null));
@@ -156,6 +174,7 @@ namespace Ashcombe.UI
             for (int i = 0; i < m_Pages.Length; i++) m_Pages[i].EnableInClassList("shown", i == (int)page);
             if (page == Page.Endings) BuildEndings();
             if (page == Page.Settings) m_Settings.Refresh();
+            if (page != Page.Intro && m_Backdrop != null) m_Backdrop.SetIntroStage(-1);
             m_PageShownAt = Time.unscaledTime;
         }
 
@@ -234,8 +253,61 @@ namespace Ashcombe.UI
         void ShowIntroPage(int index)
         {
             IntroPage = index;
-            for (int i = 0; i < m_IntroPages.Length; i++) m_IntroPages[i].EnableInClassList("shown", i == index);
+            for (int i = 0; i < m_IntroPages.Length; i++)
+            {
+                m_IntroPages[i].EnableInClassList("shown", i == index);
+                if (m_IntroScreen != null) m_IntroScreen.EnableInClassList($"intro-stage-{i}", i == index);
+            }
+            if (m_IntroStep != null && index >= 0 && index < k_IntroSteps.Length)
+                m_IntroStep.text = k_IntroSteps[index];
+            if (m_Backdrop != null) m_Backdrop.SetIntroStage(index);
+
+            if (m_RevealRoutine != null) StopCoroutine(m_RevealRoutine);
+            m_RevealRoutine = StartCoroutine(RevealIntroPage(index));
+            PlayIntroCue(index);
             m_PageShownAt = Time.unscaledTime;
+        }
+
+        IEnumerator RevealIntroPage(int index)
+        {
+            if (index < 0 || index >= m_IntroPages.Length) yield break;
+            var items = m_IntroPages[index].Query(className: "intro-reveal").ToList();
+            foreach (var el in items) el.RemoveFromClassList("visible");
+
+            // Wait one frame so UI Toolkit registers the initial hidden transform/opacity before transitioning.
+            yield return null;
+
+            float stepDelay = index == 2 ? 0.28f : (index == 0 ? 0.16f : 0.12f);
+            for (int i = 0; i < items.Count; i++)
+            {
+                items[i].AddToClassList("visible");
+                if (i + 1 < items.Count)
+                    yield return new WaitForSecondsRealtime(stepDelay);
+            }
+            m_RevealRoutine = null;
+        }
+
+        void PlayIntroCue(int index)
+        {
+            if (bank == null || m_IntroSfx == null) return;
+            float vol = GameSettings.SfxVolume;
+            if (vol <= 0.001f) return;
+
+            if (index == 0 && bank.pagePickup != null)
+            {
+                m_IntroSfx.pitch = 0.94f;
+                m_IntroSfx.PlayOneShot(bank.pagePickup, 0.7f * vol);
+            }
+            else if (index == 1 && bank.introSting != null)
+            {
+                m_IntroSfx.pitch = 1.0f;
+                m_IntroSfx.PlayOneShot(bank.introSting, 0.62f * vol);
+            }
+            else if (index == 2 && bank.introSting != null)
+            {
+                m_IntroSfx.pitch = 0.86f;
+                m_IntroSfx.PlayOneShot(bank.introSting, 0.50f * vol);
+            }
         }
 
         public void NextIntroPage()
@@ -266,7 +338,11 @@ namespace Ashcombe.UI
                 m_LoadingText.text = "";
             }
             yield return Fade(0f, 1f);
-            if (m_Load != null) m_Load.allowSceneActivation = true;
+            if (m_Load != null)
+            {
+                SceneFlow.PendingOpeningCutscene = true;
+                m_Load.allowSceneActivation = true;
+            }
         }
 
         IEnumerator FadeIn()

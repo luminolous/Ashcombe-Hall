@@ -84,6 +84,7 @@ namespace Ashcombe.Core
         /// <summary>Game over → Retry. With a checkpoint the next scene load restores it; without, a fresh start.</summary>
         public static void Retry()
         {
+            SceneFlow.PendingOpeningCutscene = false;
             s_RestorePending = s_Saved != null;
             PlayerCaughtHandler.ReloadActiveScene();
         }

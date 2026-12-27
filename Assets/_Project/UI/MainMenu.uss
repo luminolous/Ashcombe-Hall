@@ -238,61 +238,206 @@
 
 /* ---------- Intro ---------- */
 .intro-screen {
-    background-color: rgba(0, 0, 0, 0.88);
+    background-color: rgba(0, 0, 0, 0.72);
     align-items: center;
     justify-content: center;
+    transition-property: background-color;
+    transition-duration: 0.9s;
+}
+
+.intro-screen.intro-stage-0 {
+    background-color: rgba(0, 0, 0, 0.68);
+}
+
+.intro-screen.intro-stage-1 {
+    background-color: rgba(0, 0, 0, 0.44);
+}
+
+.intro-screen.intro-stage-2 {
+    background-color: rgba(0, 0, 0, 0.56);
+}
+
+.intro-vignette {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-image: url("project://database/Assets/_Project/UI/Vignette.png");
+    -unity-background-image-tint-color: rgba(0, 0, 0, 0.92);
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.intro-letterbox {
+    position: absolute;
+    left: 0; right: 0;
+    height: 76px;
+    background-color: rgb(4, 3, 3);
+}
+
+.intro-bar-top {
+    top: 0;
+    border-bottom-width: 1px;
+    border-color: rgba(169, 13, 1, 0.35);
+}
+
+.intro-bar-bottom {
+    bottom: 0;
+    border-top-width: 1px;
+    border-color: rgba(169, 13, 1, 0.35);
 }
 
 .intro-page {
     position: absolute;
-    left: 360px; right: 360px; top: 0; bottom: 0;
+    left: 220px; right: 220px; top: 84px; bottom: 112px;
+    align-items: center;
     justify-content: center;
     opacity: 0;
     transition-property: opacity;
-    transition-duration: 0.9s;
+    transition-duration: 0.75s;
 }
 
 .intro-page.shown {
     opacity: 1;
 }
 
+/* Staggered smooth text reveal inside each intro page */
+.intro-reveal {
+    opacity: 0;
+    translate: 0 14px;
+    transition-property: opacity, translate;
+    transition-duration: 0.65s, 0.65s;
+    transition-timing-function: ease-out, ease-out;
+}
+
+.intro-reveal.visible {
+    opacity: 1;
+    translate: 0 0;
+}
+
+/* Page 1: Eleanor's letter framed in dark gothic stationery */
+.intro-letter-card {
+    width: 1120px;
+    padding: 50px 76px 52px 76px;
+    background-color: rgba(10, 7, 6, 0.84);
+    scale: 0.985 0.985;
+    transition-property: scale;
+    transition-duration: 0.85s;
+    transition-timing-function: ease-out;
+}
+
+.intro-page.shown .intro-letter-card {
+    scale: 1 1;
+}
+
+.intro-kicker {
+    font-size: 20px;
+    letter-spacing: 3px;
+    color: var(--red-bright);
+    -unity-text-align: middle-center;
+    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.95);
+}
+
+.intro-card-divider {
+    margin: 14px 0 28px 0;
+}
+
 .intro-place {
-    font-size: 26px;
+    font-size: 24px;
     color: var(--bone-dim);
     -unity-font-style: italic;
-    margin-bottom: 24px;
+    margin-bottom: 22px;
+    text-shadow: 1px 2px 3px rgba(0, 0, 0, 0.9);
 }
 
 .intro-letter {
-    font-size: 34px;
+    font-size: 31px;
     white-space: normal;
     color: var(--bone);
+    text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.95);
 }
 
 .intro-sign {
     font-size: 32px;
-    margin-top: 26px;
+    margin-top: 28px;
     -unity-text-align: middle-right;
-    color: var(--bone);
+    color: rgb(225, 195, 145);
     -unity-font-style: italic;
+    text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.95);
+}
+
+/* Page 2: Narration over the live dollying 3D Foyer */
+.intro-narration-wrap {
+    width: 1180px;
+    align-items: center;
+    padding: 36px 56px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.intro-rule {
+    width: 420px;
+    height: 2px;
+    background-color: rgba(169, 13, 1, 0.72);
+}
+
+.intro-rule-top {
+    margin-bottom: 30px;
+}
+
+.intro-rule-bottom {
+    margin-top: 30px;
 }
 
 .intro-narration {
-    font-size: 40px;
+    font-size: 39px;
     white-space: normal;
     -unity-text-align: middle-center;
     color: var(--bone);
+    text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.98);
 }
 
-.intro-objective {
-    font-size: 70px;
+/* Page 3: Three staggered dramatic objective lines */
+.intro-objective-data {
+    position: absolute;
+    opacity: 0;
+}
+
+.intro-obj-stack {
+    align-items: center;
+    justify-content: center;
+}
+
+.intro-obj-line {
+    font-size: 74px;
+    margin: 6px 0;
     white-space: normal;
+    letter-spacing: 2px;
+    text-shadow: 3px 4px 8px rgba(0, 0, 0, 0.98);
+}
+
+.intro-obj-eleanor {
+    color: var(--bone);
+}
+
+.intro-obj-final {
+    color: var(--red-bright);
+    margin-top: 10px;
+}
+
+/* Footer inside bottom letterbox */
+.intro-footer {
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 14px;
+    align-items: center;
+    justify-content: center;
+}
+
+.intro-step {
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: rgba(232, 220, 200, 0.65);
+    margin-bottom: 4px;
 }
 
 .intro-hint {
-    position: absolute;
-    bottom: 50px;
-    left: 0; right: 0;
     -unity-text-align: middle-center;
 }
 

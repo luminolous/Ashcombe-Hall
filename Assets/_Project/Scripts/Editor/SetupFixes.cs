@@ -1620,6 +1620,14 @@ namespace Ashcombe.Editor
             Fill(ref bank.wrongCode, "wrongCode", T("password error.MP3"));
             Fill(ref bank.codeAccepted, "codeAccepted", T("door unlocked with pass.MP3"));
             Fill(ref bank.collapseRumble, "collapseRumble", T("collapseRumble.MP3"));
+            Fill(ref bank.bodyFall, "bodyFall", "Assets/_Project/Audio/BodyFallThud.wav");
+            Fill(ref bank.sigilPress, "sigilPress", "Assets/_Project/Audio/SigilPress.wav");
+            Fill(ref bank.sigilSolved, "sigilSolved", "Assets/_Project/Audio/SigilSolved.wav");
+            Fill(ref bank.introSting, "introSting", "Assets/_Project/Audio/IntroSting.wav");
+            Fill(ref bank.frontDoorClose, "frontDoorClose", "Assets/_Project/Audio/FrontDoorClose.wav");
+            Fill(ref bank.dialogueCue, "dialogueCue", "Assets/_Project/Audio/DialogueCue.wav");
+            Fill(ref bank.dialogueTick, "dialogueTick", "Assets/_Project/Audio/DialogueTick.wav");
+            Fill(ref bank.dialogueEleanorTick, "dialogueEleanorTick", "Assets/_Project/Audio/DialogueEleanorTick.wav");
             Fill(ref bank.gameOver, "gameOver", T("SFXLose.wav"));
             Fill(ref bank.endingGood, "endingGood", T("SFXWin.wav"));
             Fill(ref bank.endingBad, "endingBad", T("SFXLose.wav"));

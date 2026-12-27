@@ -65,18 +65,41 @@
         </ui:VisualElement>
 
         <ui:VisualElement name="intro-screen" class="menu-screen intro-screen">
-            <ui:VisualElement name="intro-1" class="intro-page">
-                <ui:Label name="intro-place" text="" class="intro-place" />
-                <ui:Label name="intro-letter" text="" class="intro-letter" />
-                <ui:Label name="intro-sign" text="" class="intro-sign" />
+            <ui:VisualElement class="intro-vignette" picking-mode="Ignore" />
+            <ui:VisualElement class="intro-letterbox intro-bar-top" picking-mode="Ignore" />
+            <ui:VisualElement class="intro-letterbox intro-bar-bottom" picking-mode="Ignore" />
+
+            <ui:VisualElement name="intro-1" class="intro-page intro-page-letter">
+                <ui:VisualElement name="intro-letter-card" class="ah-panel intro-letter-card">
+                    <ui:Label name="intro-kicker" text="A Letter from Eleanor Voss" class="intro-kicker intro-reveal" />
+                    <ui:VisualElement class="ah-divider intro-card-divider" />
+                    <ui:Label name="intro-place" text="" class="intro-place intro-reveal" />
+                    <ui:Label name="intro-letter" text="" class="intro-letter intro-reveal" />
+                    <ui:Label name="intro-sign" text="" class="intro-sign intro-reveal" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="intro-2" class="intro-page">
-                <ui:Label name="intro-narration" text="" class="intro-narration" />
+
+            <ui:VisualElement name="intro-2" class="intro-page intro-page-narration">
+                <ui:VisualElement class="intro-narration-wrap">
+                    <ui:VisualElement class="intro-rule intro-rule-top intro-reveal" />
+                    <ui:Label name="intro-narration" text="" class="intro-narration intro-reveal" />
+                    <ui:VisualElement class="intro-rule intro-rule-bottom intro-reveal" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement name="intro-3" class="intro-page">
-                <ui:Label name="intro-objective" text="" class="ah-title intro-objective" />
+
+            <ui:VisualElement name="intro-3" class="intro-page intro-page-objective">
+                <ui:Label name="intro-objective" text="" class="intro-objective-data" picking-mode="Ignore" />
+                <ui:VisualElement class="intro-obj-stack">
+                    <ui:Label name="intro-obj-1" text="" class="ah-title intro-obj-line intro-reveal" />
+                    <ui:Label name="intro-obj-2" text="" class="ah-title intro-obj-line intro-obj-eleanor intro-reveal" />
+                    <ui:Label name="intro-obj-3" text="" class="ah-title intro-obj-line intro-obj-final intro-reveal" />
+                </ui:VisualElement>
             </ui:VisualElement>
-            <ui:Label name="intro-hint" text="Click or [Space] to continue      [Esc] Skip" class="ah-hint intro-hint" />
+
+            <ui:VisualElement class="intro-footer" picking-mode="Ignore">
+                <ui:Label name="intro-step" text="I  ·  III" class="intro-step" />
+                <ui:Label name="intro-hint" text="Click or [Space] to continue      [Esc] Skip" class="ah-hint intro-hint" />
+            </ui:VisualElement>
         </ui:VisualElement>
 
         <ui:VisualElement name="loading-screen" class="menu-screen loading-screen">
