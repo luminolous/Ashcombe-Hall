@@ -635,5 +635,294 @@ namespace Ashcombe.Tests
             yield return new WaitForSeconds(0.2f);
             yield return Shot("game_hold");
         }
+
+        [UnityTest]
+        public IEnumerator IntroUpgradeShots()
+        {
+            yield return Load("Assets/_Project/Scenes/MainMenu.unity");
+            yield return new WaitForSecondsRealtime(1.2f);
+            var menu = Object.FindAnyObjectByType<MainMenuScreen>();
+            LogAssert.ignoreFailingMessages = true;
+            menu.gameScene = "None";
+            menu.loadingMinSeconds = 0.2f;
+            menu.Play();
+            while (menu.Current != MainMenuScreen.Page.Intro) yield return null;
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return Shot("intro_page1");
+            menu.NextIntroPage();
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return Shot("intro_page2");
+            menu.NextIntroPage();
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return Shot("intro_page3");
+
+            // 3D Opening Foyer cutscene shots inside Ashcombe.unity
+            SceneFlow.PendingOpeningCutscene = true;
+            yield return Load("Assets/_3DStealthGame/Scenes/Ashcombe.unity");
+            // Wait into Lectern beat (~1.9s), then Mantel beat (~3.3s), then post-handoff (~5.6s)
+            yield return new WaitForSeconds(1.85f);
+            yield return Shot("opening_lectern");
+            yield return new WaitForSeconds(1.45f);
+            yield return Shot("opening_mantel");
+            yield return new WaitForSeconds(2.3f);
+            yield return Shot("opening_handoff");
+        }
+
+        [UnityTest]
+        public IEnumerator DialogueHudShot()
+        {
+            yield return Load("Assets/_3DStealthGame/Scenes/Ashcombe.unity");
+            foreach (var b in Object.FindObjectsByType<Ashcombe.AI.GhostBrain>(FindObjectsSortMode.None)) b.enabled = false;
+            var player = PlayerController.Instance;
+            var flash = Object.FindAnyObjectByType<Ashcombe.World.FlashlightPickup>();
+            if (flash != null) flash.Interact(player.gameObject);
+            GameState.ShowDialogue(StoryText.DlgOpening, urgent: true);
+            yield return new WaitForSeconds(2.5f);
+            yield return Shot("hud_dialogue_vertical_hotbar");
+        }
+
+        [UnityTest]
+        public IEnumerator EleanorReunionShots()
+        {
+            yield return Load("Assets/_3DStealthGame/Scenes/Ashcombe.unity");
+            foreach (var b in Object.FindObjectsByType<Ashcombe.AI.GhostBrain>(FindObjectsSortMode.None)) b.enabled = false;
+            var reunion = Object.FindAnyObjectByType<EleanorReunionScreen>();
+            reunion.Open();
+            yield return new WaitForSeconds(0.95f);
+            yield return Shot("reunion_wait_dark");
+
+            reunion.Advance(); // player's first click reveals beat 0 (Yelena)
+            yield return new WaitForSeconds(1.8f);
+            reunion.Advance(); // ensure beat 0 is fully typed
+            yield return new WaitForSeconds(0.15f);
+            yield return Shot("reunion_yelena");
+
+            // Jump to beat 5 (Eleanor urging Yelena to take the Liber Vinculorum)
+            for (int i = 0; i < 5; i++)
+            {
+                reunion.Advance();
+                yield return null;
+                if (reunion.LineIndex == i) reunion.Advance();
+                yield return null;
+            }
+            yield return new WaitForSeconds(0.5f);
+            reunion.Advance(); // ensure beat 5 (Eleanor) is fully typed
+            yield return new WaitForSeconds(0.25f);
+            yield return Shot("reunion_eleanor");
+        }
+
+        [UnityTest]
+        public IEnumerator WardrobeAndMicShots()
+        {
+            yield return Load("Assets/_Project/Scenes/MainMenu.unity");
+            yield return new WaitForSecondsRealtime(0.9f);
+            var menu = Object.FindAnyObjectByType<MainMenuScreen>();
+            menu.Show(MainMenuScreen.Page.Settings);
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return Shot("settings_with_mic");
+
+            yield return Load("Assets/_3DStealthGame/Scenes/Ashcombe.unity");
+            foreach (var b in Object.FindObjectsByType<Ashcombe.AI.GhostBrain>(FindObjectsSortMode.None)) b.enabled = false;
+            var player = PlayerController.Instance;
+            var spot = Object.FindObjectsByType<Ashcombe.World.HidingSpot>(FindObjectsSortMode.None).First();
+            player.Teleport(spot.ExitPose.position, Quaternion.LookRotation(spot.InsidePosition - spot.ExitPose.position));
+            spot.Interact(player.gameObject);
+            yield return new WaitForSeconds(0.35f);
+            var mic = Object.FindAnyObjectByType<PlayerMicrophone>();
+            mic.InjectTestLevel(0.32f, 0.8f);
+            yield return new WaitForSeconds(0.25f);
+            yield return Shot("wardrobe_outlast_view");
+        }
+
+        [UnityTest]
+        public IEnumerator VolacWardrobeThrowPreviewFrames()
+        {
+            yield return Load("Assets/_3DStealthGame/Scenes/Ashcombe.unity");
+            var player = PlayerController.Instance;
+            var spot = Object.FindObjectsByType<Ashcombe.World.HidingSpot>(FindObjectsSortMode.None).First();
+            var eye = Object.FindObjectsByType<Ashcombe.AI.KamikazeEye>(FindObjectsSortMode.None).First();
+            var brain = eye.GetComponent<Ashcombe.AI.GhostBrain>();
+
+            // Hide inside the wardrobe with the doors closed first
+            player.Teleport(spot.ExitPose.position, Quaternion.LookRotation(spot.InsidePosition - spot.ExitPose.position));
+            spot.Interact(player.gameObject);
+            yield return new WaitForSeconds(0.35f);
+
+            // Capture smooth 20 FPS sequence (48 frames over ~2.4s) at 1280x720 with UI + camera
+            string frameDir = Path.Combine(Dir, "volac_throw_frames");
+            Directory.CreateDirectory(frameDir);
+            const int w = 1280, h = 720;
+            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).FirstOrDefault(c => c.isActiveAndEnabled && c.targetTexture == null);
+            var camRt = new RenderTexture(w, h, 24);
+            var uiRt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            var docs = Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
+            var original = docs.Select(d => d.panelSettings).ToArray();
+            foreach (var d in docs)
+            {
+                var ps = Object.Instantiate(d.panelSettings);
+                ps.targetTexture = uiRt;
+                ps.clearColor = true;
+                ps.colorClearValue = Color.clear;
+                d.panelSettings = ps;
+            }
+            var result = new Texture2D(w, h, TextureFormat.RGB24, false);
+            var uiTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+
+            Time.captureFramerate = 20; // deterministic 20 FPS step so every frame is silky smooth!
+            try
+            {
+                for (int f = 0; f < 52; f++)
+                {
+                    if (f == 6) brain.ChangeState(Ashcombe.AI.GhostStateId.Caught); // brief beat inside wardrobe, then Volac yanks doors open!
+                    yield return null;
+
+                    if (cam != null)
+                    {
+                        cam.targetTexture = camRt;
+                        cam.Render();
+                        cam.targetTexture = null;
+                        RenderTexture.active = camRt;
+                        result.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                    }
+                    RenderTexture.active = uiRt;
+                    uiTex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                    RenderTexture.active = null;
+
+                    var a = result.GetPixels32();
+                    var b = uiTex.GetPixels32();
+                    for (int i = 0; i < a.Length; i++)
+                    {
+                        int inv = 255 - b[i].a;
+                        a[i].r = (byte)Mathf.Min(255, b[i].r + (a[i].r * inv) / 255);
+                        a[i].g = (byte)Mathf.Min(255, b[i].g + (a[i].g * inv) / 255);
+                        a[i].b = (byte)Mathf.Min(255, b[i].b + (a[i].b * inv) / 255);
+                    }
+                    result.SetPixels32(a);
+                    result.Apply();
+                    File.WriteAllBytes(Path.Combine(frameDir, $"frame_{f:D3}.png"), result.EncodeToPNG());
+                }
+            }
+            finally
+            {
+                Time.captureFramerate = 0;
+                for (int i = 0; i < docs.Length; i++) docs[i].panelSettings = original[i];
+                camRt.Release();
+                uiRt.Release();
+            }
+        }
+
+        /// <summary>
+        /// Captures exact 1:1 normal-speed 24 FPS frame sequences for all three upgraded ending cutscenes
+        /// (Possessed, Truth, Escape) including the seamless handoff into the upgraded EndingScreen.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator EndingCutscenePreviewFrames()
+        {
+            var keys = EndingScreen.AllPrefKeys();
+            var saved = keys.Select(k => PlayerPrefs.GetInt(k, 0)).ToArray();
+            try
+            {
+                yield return CaptureSingleEnding("ending_possessed_frames", Ending.Possessed, totalFrames: 348, notes: 2);
+                yield return CaptureSingleEnding("ending_truth_frames", Ending.Truth, totalFrames: 314, notes: 5);
+                yield return CaptureSingleEnding("ending_escape_frames", Ending.Escape, totalFrames: 304, notes: 3);
+            }
+            finally
+            {
+                Time.captureFramerate = 0;
+                Time.timeScale = 1f;
+                for (int i = 0; i < keys.Length; i++)
+                {
+                    if (saved[i] == 1) PlayerPrefs.SetInt(keys[i], 1);
+                    else PlayerPrefs.DeleteKey(keys[i]);
+                }
+                PlayerPrefs.Save();
+            }
+        }
+
+        IEnumerator CaptureSingleEnding(string folderName, Ending ending, int totalFrames, int notes)
+        {
+            yield return Load("Assets/_3DStealthGame/Scenes/Ashcombe.unity");
+            yield return null;
+            PlayerPrefs.DeleteKey(EndingScreen.PrefKey(ending));
+
+            // Prepare realistic run state so Run Summary stats & NEW ENDING UNLOCKED badge look authentic
+            var player = PlayerController.Instance;
+            var state = GameState.Instance;
+            for (int i = 0; i < notes; i++) state.Collect(StoryText.NoteId(i));
+            state.SetHasBook();
+            if (ending == Ending.Truth)
+            {
+                state.SetSigilOrderSolved();
+                // Trigger BookUnmade silently without opening Truth card first (EndingScreen watches Changed)
+                var collapse = Object.FindAnyObjectByType<Ashcombe.World.CollapsePhase>();
+                if (collapse != null) collapse.Begin();
+            }
+
+            string frameDir = Path.Combine(Dir, folderName);
+            if (Directory.Exists(frameDir)) Directory.Delete(frameDir, true);
+            Directory.CreateDirectory(frameDir);
+
+            const int w = 1280, h = 720;
+            var cam = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).FirstOrDefault(c => c.isActiveAndEnabled && c.targetTexture == null);
+            var camRt = new RenderTexture(w, h, 24);
+            var uiRt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            var docs = Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None);
+            var original = docs.Select(d => d.panelSettings).ToArray();
+            foreach (var d in docs)
+            {
+                var ps = Object.Instantiate(d.panelSettings);
+                ps.targetTexture = uiRt;
+                ps.clearColor = true;
+                ps.colorClearValue = Color.clear;
+                d.panelSettings = ps;
+            }
+            var result = new Texture2D(w, h, TextureFormat.RGB24, false);
+            var uiTex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+
+            Time.captureFramerate = 24; // Exact 24 FPS step -> encode at 24.0 FPS for true 1:1 normal speed!
+            try
+            {
+                GameEvents.RaiseEndingRequested(ending);
+                for (int f = 0; f < totalFrames; f++)
+                {
+                    yield return null;
+
+                    if (cam != null)
+                    {
+                        cam.targetTexture = camRt;
+                        cam.Render();
+                        cam.targetTexture = null;
+                        RenderTexture.active = camRt;
+                        result.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                    }
+                    RenderTexture.active = uiRt;
+                    uiTex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                    RenderTexture.active = null;
+
+                    var a = result.GetPixels32();
+                    var b = uiTex.GetPixels32();
+                    for (int i = 0; i < a.Length; i++)
+                    {
+                        int inv = 255 - b[i].a;
+                        a[i].r = (byte)Mathf.Min(255, b[i].r + (a[i].r * inv) / 255);
+                        a[i].g = (byte)Mathf.Min(255, b[i].g + (a[i].g * inv) / 255);
+                        a[i].b = (byte)Mathf.Min(255, b[i].b + (a[i].b * inv) / 255);
+                    }
+                    result.SetPixels32(a);
+                    result.Apply();
+                    File.WriteAllBytes(Path.Combine(frameDir, $"frame_{f:D3}.png"), result.EncodeToPNG());
+                }
+            }
+            finally
+            {
+                Time.captureFramerate = 0;
+                Time.timeScale = 1f;
+                for (int i = 0; i < docs.Length; i++) docs[i].panelSettings = original[i];
+                camRt.Release();
+                uiRt.Release();
+                Object.Destroy(result);
+                Object.Destroy(uiTex);
+            }
+        }
     }
 }

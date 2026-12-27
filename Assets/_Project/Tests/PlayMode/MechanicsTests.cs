@@ -143,17 +143,16 @@ namespace Ashcombe.Tests
             Assert.AreEqual(0, inside, "spots inside the locked bedroom");
 
             Health.DamageFraction(0.6f, null);
-            string toast = null;
-            System.Action<string> grab = m => toast = m;
-            GameState.Toast += grab;
             var spirit = spawner.spirit;
             Place(spirit.transform.position + Vector3.right * 1f, spirit.transform.position);
             yield return null;
             yield return null;
             Assert.AreEqual(90f, Health.Current, 0.01f, "+50%");
             Assert.IsFalse(spirit.gameObject.activeSelf, "spirit used up");
-            GameState.Toast -= grab;
-            StringAssert.Contains("feels like hers", toast, "first heal hints it is Eleanor");
+            Assert.IsTrue(Ashcombe.UI.EleanorReunionScreen.IsOpen, "first touch opens the Eleanor reunion dialogue");
+            Object.FindAnyObjectByType<Ashcombe.UI.EleanorReunionScreen>().Skip();
+            yield return new WaitForSecondsRealtime(0.45f);
+            Assert.IsFalse(Ashcombe.UI.EleanorReunionScreen.IsOpen, "reunion closes cleanly");
         }
 
         [UnityTest]
@@ -681,6 +680,13 @@ namespace Ashcombe.Tests
             yield return null;
         }
 
+        static IEnumerator WaitForEndingFreeze(float timeoutSeconds = 18f)
+        {
+            float until = Time.realtimeSinceStartup + timeoutSeconds;
+            while (Time.timeScale > 0.01f && Time.realtimeSinceStartup < until)
+                yield return null;
+        }
+
         [UnityTest]
         public IEnumerator EscapeEndingWithRating()
         {
@@ -689,11 +695,14 @@ namespace Ashcombe.Tests
             TakeBook();
             Object.FindAnyObjectByType<ExitDoor>().Interact(Player.gameObject);
             Assert.IsTrue(Ashcombe.UI.EndingScreen.IsShowing);
-            yield return new WaitForSecondsRealtime(2f);
+            Assert.IsTrue(CutsceneDirector.IsPlaying, "3D Escape ending cutscene plays first");
+            yield return WaitForEndingFreeze();
             Assert.AreEqual(0f, Time.timeScale, "world stops on the ending");
             Assert.AreEqual("Escape", Ui("ending-title").text);
             StringAssert.Contains("Walking, never running", Ui("ending-text").text);
             StringAssert.Contains("GHOST", Ui("ending-rating").text, "nobody saw us");
+            StringAssert.Contains("Notes 0 / 5", Ui("ending-stats").text, "run summary stats shown");
+            Assert.AreEqual(DisplayStyle.Flex, UiEl("ending-badge").resolvedStyle.display, "new ending badge shown on first unlock");
             Assert.AreEqual(1, PlayerPrefs.GetInt(Ashcombe.UI.EndingScreen.PrefKey(Ending.Escape)), "remembered for the gallery");
             Assert.IsFalse(Checkpoint.Has, "a finished game leaves no checkpoint");
             Time.timeScale = 1f;
@@ -705,7 +714,9 @@ namespace Ashcombe.Tests
             yield return LoadMain();
             TakeBook();
             Object.FindAnyObjectByType<Ashcombe.Puzzles.SigilCircle>().ChooseRead();
-            yield return new WaitForSecondsRealtime(2f);
+            Assert.IsTrue(CutsceneDirector.IsPlaying, "3D Possessed ending cutscene plays first");
+            yield return WaitForEndingFreeze();
+            Assert.AreEqual(0f, Time.timeScale, "world stops on the ending");
             Assert.AreEqual("Possessed", Ui("ending-title").text);
             StringAssert.Contains("Rule 8. Do not read the final page.", Ui("ending-text").text);
             Time.timeScale = 1f;
@@ -737,9 +748,12 @@ namespace Ashcombe.Tests
             Assert.IsFalse(Health.IsDead);
 
             Object.FindAnyObjectByType<ExitDoor>().Interact(Player.gameObject);
-            yield return new WaitForSecondsRealtime(2f);
+            Assert.IsTrue(CutsceneDirector.IsPlaying, "3D Truth ending cutscene plays first");
+            yield return WaitForEndingFreeze();
+            Assert.AreEqual(0f, Time.timeScale, "world stops on the ending");
             Assert.AreEqual("Truth", Ui("ending-title").text);
             StringAssert.Contains("We are going home", Ui("ending-text").text);
+            StringAssert.Contains("Notes 5 / 5", Ui("ending-stats").text);
             Time.timeScale = 1f;
         }
 
@@ -1706,8 +1720,11 @@ namespace Ashcombe.Tests
                 Assert.IsTrue(spirit.gameObject.activeSelf, "unhurt: she stays");
                 Assert.AreEqual(1f, Health.Normalized, 0.001f);
                 Assert.AreEqual(1, Unhurt(), "one note for the whole stay, not one per frame");
-                var first = toasts.First(t => t.Contains(spirit.fullHealthLine));
-                StringAssert.Contains("feels like hers", first, "the first touch also says who she is, in the same toast");
+                Assert.AreEqual(spirit.fullHealthLine, toasts.First(t => t.Contains(spirit.fullHealthLine)), "clean full-health toast without old first-touch hint");
+                Assert.IsTrue(Ashcombe.UI.EleanorReunionScreen.IsOpen, "first touch opens the Eleanor reunion dialogue");
+                Object.FindAnyObjectByType<Ashcombe.UI.EleanorReunionScreen>().Skip();
+                yield return new WaitForSecondsRealtime(0.45f);
+                Assert.IsFalse(Ashcombe.UI.EleanorReunionScreen.IsOpen);
 
                 spirit.transform.position = Player.transform.position + Vector3.right * 10f; // walk away...
                 yield return null;
@@ -1715,6 +1732,7 @@ namespace Ashcombe.Tests
                 yield return null;
                 yield return null;
                 Assert.AreEqual(2, Unhurt(), "says it again on the next approach");
+                Assert.IsFalse(Ashcombe.UI.EleanorReunionScreen.IsOpen, "reunion plays only on the first touch");
                 Assert.AreEqual(spirit.fullHealthLine, toasts.Last(t => t.Contains(spirit.fullHealthLine)), "without the introduction this time");
 
                 Health.DamageFraction(0.3f, spirit);
