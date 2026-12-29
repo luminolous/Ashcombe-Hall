@@ -60,6 +60,8 @@ namespace Ashcombe.AI
 
         void Update()
         {
+            if (CutsceneDirector.IsPlaying) return;
+
             bool cooling = Time.time - m_LastScream < cooldown;
 
             if (!IsScreaming)

@@ -41,7 +41,7 @@ namespace Ashcombe.AI
         {
             MakeUneasy();
             var awakener = FindAnyObjectByType<EffigyAwakener>();
-            if (awakener != null && !awakener.IsAwake) awakener.WakeNow();             // checkpoint
+            if (awakener != null && !awakener.IsAwake) awakener.RequestWake();         // checkpoint
             else if (awakener != null && !awakener.IsEmpowered) awakener.EmpowerNow(); // checkpoint
             else Checkpoint.Save("You took the Book");
         }

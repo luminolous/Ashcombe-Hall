@@ -143,6 +143,13 @@ namespace Ashcombe.AI
 
             if (m_Current.Id != GhostStateId.Caught)
             {
+                // Cutscene active: freeze movement and block catches completely.
+                if (CutsceneDirector.IsPlaying)
+                {
+                    Stop();
+                    return;
+                }
+
                 if (CanCatchPlayer())
                 {
                     ChangeState(GhostStateId.Caught);

@@ -2,6 +2,7 @@
     "name": "Ashcombe",
     "rootNamespace": "Ashcombe",
     "references": [
+        "Unity.Timeline",
         "Unity.InputSystem",
         "Unity.AI.Navigation",
         "Unity.TextMeshPro",

@@ -59,7 +59,7 @@ namespace Ashcombe.AI
         void Update()
         {
             float elapsed = Time.time - m_StartTime;
-            if (!IsAwake && elapsed >= wakeAfterSeconds) WakeNow();
+            if (!IsAwake && elapsed >= wakeAfterSeconds) RequestWake();
             if (!IsEmpowered && elapsed >= empowerAfterSeconds) EmpowerNow();
         }
 
@@ -96,6 +96,21 @@ namespace Ashcombe.AI
             Debug.Log("[Ashcombe] The Effigy grows stronger.");
         }
 
+        GameObject m_Selected;
+
+        [ContextMenu("Preview Effigy Awakening (Play Mode)")]
+        public void RequestWake()
+        {
+            if (!Application.isPlaying || IsAwake || effigy == null || m_Selected != null) return;
+            statues.RemoveAll(s => !s || !s.activeInHierarchy);
+            if (!Checkpoint.Restoring && statues.Count > 0 && CutsceneDirector.Instance != null)
+            {
+                m_Selected = statues[UnityEngine.Random.Range(0, statues.Count)];
+                if (CutsceneDirector.Instance.PlayEffigy(this, m_Selected.transform)) return;
+            }
+            WakeNow();
+        }
+
         public void WakeNow()
         {
             if (IsAwake || effigy == null) return;
@@ -106,7 +121,9 @@ namespace Ashcombe.AI
             Vector3 spot = transform.position;
             if (statues.Count > 0)
             {
-                var statue = statues[UnityEngine.Random.Range(0, statues.Count)];
+                var statue = m_Selected && m_Selected.activeInHierarchy
+                    ? m_Selected : statues[UnityEngine.Random.Range(0, statues.Count)];
+                m_Selected = null;
                 from = statue.transform;
                 // It steps down in front of its plinth; the empty plinth is the tell.
                 Vector3 ahead = from.position + Vector3.ProjectOnPlane(from.forward, Vector3.up).normalized * 1.3f;

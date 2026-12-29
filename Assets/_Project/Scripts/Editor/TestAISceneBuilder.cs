@@ -20,7 +20,7 @@ namespace Ashcombe.Editor
     {
         const string k_ScenePath = "Assets/_Project/Scenes/Test_AI.unity";
         const string k_GhostModel = "Assets/_3DStealthGame/Art/Models/Characters/Enemies/RegularGhost_Model.fbx";
-        const string k_GargoyleModel = "Assets/_3DStealthGame/Art/Models/Characters/Enemies/Gargoyle_Model.fbx";
+        const string k_GargoyleModel = "Assets/_Project/Art/Models/Creatures/Watcher.prefab";
         const string k_GhostController = "Assets/_3DStealthGame/Tutorial_Demo/Demo_Animators/Demo_Ghost.controller";
         const float k_H = 3f; // wall height
 
@@ -144,7 +144,7 @@ namespace Ashcombe.Editor
                 var model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset, go.transform);
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
-                model.transform.localScale = Vector3.one * (1.3f * CharacterScale.Value);
+                model.transform.localScale = Vector3.one;
                 TestSceneBuilder.SetLayerRecursive(model, GameLayers.Enemy);
             }
 
@@ -156,7 +156,7 @@ namespace Ashcombe.Editor
 
             var eye = new GameObject("EyeLight").AddComponent<Light>();
             eye.transform.SetParent(go.transform, false);
-            eye.transform.localPosition = new Vector3(0f, 2.1f, 0.5f);
+            eye.transform.localPosition = new Vector3(0f, 2.1f, 0.94f);
             eye.type = LightType.Point;
             eye.range = 1.2f;
             eye.intensity = 1.2f;
