@@ -27,7 +27,7 @@ namespace Ashcombe.Player
         [Tooltip("Length of the flashlight in the hand, metres.")]
         public float inHandLength = 0.3f;
         [Tooltip("Beam strength during the Effigy's jumpscare (its face is under a metre away), times intensity.")]
-        [Range(0.05f, 1f)] public float scareIntensity = 0.55f;
+        [Range(0.05f, 1f)] public float scareIntensity = 0.28f;
         [Tooltip("Where the flashlight sits during the jumpscare (camera pivot space): the lower right corner of the squeezed view.")]
         public Vector3 scareHoldPosition = new Vector3(0.17f, -0.12f, 0.34f);
         [Tooltip("How far the flashlight trembles in the hand during the jumpscare, metres.")]
@@ -153,13 +153,7 @@ namespace Ashcombe.Player
             if (!Owned) return;
             if (m_ScareFace != null)
             {
-                // No drain, no flicker: a steady beam on the face, a shaking hand.
-                m_Beam.transform.rotation = Quaternion.LookRotation(m_ScareFace.position - m_Beam.transform.position);
-                float t = Time.time * 22f;
-                m_Hold.localPosition = scareHoldPosition + new Vector3(Mathf.PerlinNoise(t, 0.1f) - 0.5f, Mathf.PerlinNoise(0.3f, t) - 0.5f, 0f) * (2f * scareTremble);
-                // Pointed at the face it lights, shaking.
-                m_Hold.rotation = Quaternion.LookRotation(m_ScareFace.position - m_Hold.position)
-                    * Quaternion.Euler((Mathf.PerlinNoise(t, 0.7f) - 0.5f) * 5f, (Mathf.PerlinNoise(0.9f, t) - 0.5f) * 5f, 0f);
+                SyncScareAim();
                 return;
             }
             bool held = m_Inventory.Active == Hand.Light && !m_Player.IsHidden && !PlayerHealth.Of(gameObject).IsDead;
@@ -193,6 +187,28 @@ namespace Ashcombe.Player
                 k = m_Flicker < 0.08f ? UnityEngine.Random.Range(0.05f, 0.4f) : Mathf.Lerp(0.45f, 1f, Charge / lowBattery);
             }
             m_Beam.intensity = intensity * k;
+        }
+
+        void LateUpdate()
+        {
+            // Keep the flashlight beam locked dead-center on the Effigy's face AFTER Jumpscare updates positions.
+            if (Owned && m_ScareFace != null) SyncScareAim();
+        }
+
+        /// <summary>Immediately aligns the beam and trembling hand to the Effigy's face on the current frame.</summary>
+        public void SyncScareAim()
+        {
+            if (m_ScareFace == null) return;
+            // No drain, no flicker: a steady beam on the face, a shaking hand.
+            Vector3 toFace = m_ScareFace.position - m_Beam.transform.position;
+            if (toFace.sqrMagnitude > 0.0001f)
+                m_Beam.transform.rotation = Quaternion.LookRotation(toFace);
+            float t = Time.time * 22f;
+            m_Hold.localPosition = scareHoldPosition + new Vector3(Mathf.PerlinNoise(t, 0.1f) - 0.5f, Mathf.PerlinNoise(0.3f, t) - 0.5f, 0f) * (2f * scareTremble);
+            Vector3 holdToFace = m_ScareFace.position - m_Hold.position;
+            if (holdToFace.sqrMagnitude > 0.0001f)
+                m_Hold.rotation = Quaternion.LookRotation(holdToFace)
+                    * Quaternion.Euler((Mathf.PerlinNoise(t, 0.7f) - 0.5f) * 5f, (Mathf.PerlinNoise(0.9f, t) - 0.5f) * 5f, 0f);
         }
 
         public void SetOn(bool on)

@@ -23,8 +23,7 @@ namespace Ashcombe.Editor
         const string k_ZombieUrpMat = "Assets/_Project/Art/Materials/Zombie_URP.mat";
         const string k_Eleanor = "Eye_Bedroom";
         const float k_DoorOverlap = 0.16f;
-        const string k_EyeModel = "Assets/_3DStealthGame/Art/Models/Characters/Enemies/EyeGhost_Model.fbx";
-        const float k_EyeSize = 1.5f;   // largest dimension of the eye model, metres
+        const string k_EyeModel = "Assets/_Project/Art/Models/Creatures/Volac.prefab";
         const float k_EyeHover = 1.9f;  // eye centre above the floor
         const float k_EyeRespawn = 40f; // owner's call (2026-10-20)
         const string k_SpiritMat = "Assets/_Project/Art/Materials/HealingSpirit.mat";
@@ -147,13 +146,8 @@ namespace Ashcombe.Editor
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
                 model.transform.localScale = Vector3.one;
-                Bounds mb = MeshBounds(model);
-                float size = Mathf.Max(mb.size.x, mb.size.y, mb.size.z);
-                float scale = size > 0.01f ? k_EyeSize / size : 1f;
-                model.transform.localScale = Vector3.one * scale;
-                mb = MeshBounds(model);
-                model.transform.position += new Vector3(g.transform.position.x - mb.center.x, 0f, g.transform.position.z - mb.center.z);
-                holder.localPosition = Vector3.up * (k_EyeHover - (mb.center.y - g.transform.position.y));
+                // The new prefab is sized in metres with its pivot at the eye.
+                holder.localPosition = Vector3.up * k_EyeHover;
                 holder.gameObject.AddComponent<FloatBob>();
                 TestSceneBuilder.SetLayerRecursive(holder.gameObject, GameLayers.Enemy);
                 foreach (var a in holder.GetComponentsInChildren<Animator>(true)) a.applyRootMotion = false;

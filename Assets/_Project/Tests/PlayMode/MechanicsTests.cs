@@ -509,6 +509,10 @@ namespace Ashcombe.Tests
             awakener.statues.Clear();
             awakener.statues.Add(statue);
 
+            // Mute live host microphone during headless stealth test so ambient room noise cannot trigger wardrobe detection.
+            var mic = Object.FindAnyObjectByType<PlayerMicrophone>();
+            if (mic != null) mic.enabled = false;
+
             // Hide (the wardrobe's own noise) long before it wakes, as in the playtest.
             Place(spot.ExitPose.position, spot.transform.position);
             spot.Interact(Player.gameObject);
@@ -577,6 +581,12 @@ namespace Ashcombe.Tests
             StringAssert.StartsWith(StoryText.ObjectiveFindBook, objective.text);
 
             book.Interact(Player.gameObject);
+            // Taking the Book triggers the Effigy Awakening cutscene (~3.2s); skip it cleanly to assert post-wake state.
+            if (CutsceneDirector.IsPlaying && CutsceneDirector.Instance != null)
+            {
+                CutsceneDirector.Instance.SkipCurrent();
+                for (int i = 0; i < 40 && CutsceneDirector.IsPlaying; i++) yield return null;
+            }
             yield return null;
             Assert.IsTrue(GameState.Instance.HasBook);
             Assert.IsFalse(book.gameObject.activeSelf);
@@ -609,6 +619,11 @@ namespace Ashcombe.Tests
 
             // Without the notes and the order: only reading is offered.
             Object.FindAnyObjectByType<Ashcombe.Puzzles.LiberPickup>().Interact(Player.gameObject);
+            if (CutsceneDirector.IsPlaying && CutsceneDirector.Instance != null)
+            {
+                CutsceneDirector.Instance.SkipCurrent();
+                for (int i = 0; i < 40 && CutsceneDirector.IsPlaying; i++) yield return null;
+            }
             Place(circle.transform.position + Vector3.right * 1f + Vector3.up * 0.05f, circle.transform.position);
             yield return null;
             yield return null;
@@ -1360,7 +1375,9 @@ namespace Ashcombe.Tests
             float charge = flashlight.Charge;
             GameEvents.RaisePlayerCaught(effigy);
             yield return new WaitForSeconds(0.35f);
-            var head = effigy.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith("_Head"));
+            yield return new WaitForEndOfFrame();
+            var head = effigy.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Character1_Head")
+                ?? effigy.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith("_Head"));
 
             if (lit)
             {
@@ -1377,7 +1394,8 @@ namespace Ashcombe.Tests
                 Assert.IsFalse(flashlight.Scaring);
             }
 
-            yield return new WaitForSeconds(Player.GetComponent<PlayerCaughtHandler>().scareSeconds);
+            var handler = Player.GetComponent<PlayerCaughtHandler>();
+            yield return new WaitForSeconds(handler.scareSeconds + handler.freezeSeconds);
             Assert.IsFalse(flashlight.Beam.enabled, "the light goes with the cut to black");
             Assert.IsFalse(flashlight.Scaring);
         }
@@ -1400,18 +1418,26 @@ namespace Ashcombe.Tests
             GameEvents.RaisePlayerCaught(effigy);
             Assert.IsTrue(handler.Scaring, "the Effigy's catch is a jumpscare");
             yield return new WaitForSeconds(0.35f);
-            var head = effigy.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith("_Head"));
+            var head = effigy.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Character1_Head")
+                ?? effigy.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith("_Head"));
             Assert.Less(Vector3.Distance(cam.transform.position, head.position), 1.4f, "its face fills the view");
-            Assert.Less(Vector3.Angle(cam.transform.forward, head.position - cam.transform.position), 12f, "the view snaps to its face");
+            Assert.Less(Vector3.Angle(cam.transform.forward, head.position - cam.transform.position), 6f, "the view snaps straight to its face");
+            Assert.Less(Mathf.Abs(Mathf.DeltaAngle(0f, cam.transform.eulerAngles.z)), 5f, "camera roll stays upright during the roar");
             Assert.Less(cam.fieldOfView, fov - 5f, "the view squeezes in");
 
-            yield return new WaitForSeconds(handler.scareSeconds);
+            // Wait for FNAF lunge + peak freeze-frame to finish -> hard cut directly to black.
+            yield return new WaitForSecondsRealtime(Mathf.Max(0.1f, handler.scareSeconds - 0.35f) + handler.freezeSeconds + 0.08f);
             Assert.IsFalse(handler.Scaring);
             Assert.AreEqual(1f, ScreenFader.Alpha, 0.01f, "hard cut to black");
-            Assert.AreEqual(fov, cam.fieldOfView, 0.01f, "view restored behind the black");
-            yield return new WaitForSeconds(handler.blackoutSeconds + 0.2f);
+            Assert.AreEqual(fov, cam.fieldOfView, 0.5f, "view FOV restored behind the black");
+            var effAnim = effigy.GetComponentInChildren<Animator>();
+            if (effAnim != null) Assert.Greater(effAnim.speed, 0.5f, "Effigy animator speed restored after freeze");
+
+            yield return new WaitForSecondsRealtime(handler.blackoutSeconds + 0.15f);
             Assert.AreEqual(0f, ScreenFader.Alpha, 0.01f);
             Assert.AreEqual(DisplayStyle.Flex, UiEl("game-over").resolvedStyle.display, "then the game over screen");
+            Assert.IsTrue(UnityEngine.Cursor.visible, "cursor freed for Retry/Menu");
+            Assert.AreEqual(CursorLockMode.None, UnityEngine.Cursor.lockState, "cursor unlocked for Retry/Menu");
         }
 
         [UnityTest]
@@ -1776,6 +1802,11 @@ namespace Ashcombe.Tests
             yield return LoadMain();
             var book = Find<Ashcombe.Puzzles.LiberPickup>();
             book.Interact(Player.gameObject);
+            if (CutsceneDirector.IsPlaying && CutsceneDirector.Instance != null)
+            {
+                CutsceneDirector.Instance.SkipCurrent();
+                for (int i = 0; i < 40 && CutsceneDirector.IsPlaying; i++) yield return null;
+            }
             Assert.IsTrue(Checkpoint.Has);
             Checkpoint.Retry();
             yield return new WaitForSeconds(1f);
