@@ -103,7 +103,13 @@ namespace Ashcombe.UI
         void Enter()
         {
             if (m_Lock == null || m_Entry.Length < m_Lock.digits) return;
-            if (m_Lock.Submit(m_Entry)) Close();
+            if (m_Lock.Submit(m_Entry))
+            {
+                var door = m_Lock.Door;
+                Close();
+                if (Ashcombe.Core.CutsceneDirector.Instance != null && door != null)
+                    Ashcombe.Core.CutsceneDirector.Instance.PlayRitualDoorUnlock(door);
+            }
             else Clear();
         }
 

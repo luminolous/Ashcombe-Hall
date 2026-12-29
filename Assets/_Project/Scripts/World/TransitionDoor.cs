@@ -61,6 +61,15 @@ namespace Ashcombe.World
             GameState.Instance.RecordDoorUnlocked(name);
         }
 
+        /// <summary>Teleports the player to <see cref="destination"/> and notifies arrival listeners (used by CutsceneDirector).</summary>
+        public void CompleteArrival(PlayerController player)
+        {
+            if (player == null || destination == null) return;
+            player.Teleport(destination.position, destination.rotation);
+            OnTransitioned?.Invoke(this, player);
+            NoiseSystem.Emit(transform.position, noiseRadius, NoiseType.Interaction, gameObject);
+        }
+
         IEnumerator Transition(PlayerController player)
         {
             m_Busy = true;

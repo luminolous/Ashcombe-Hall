@@ -112,19 +112,24 @@ namespace Ashcombe.World
         {
             if (locked)
             {
-                if (PlayerInventory.Of(interactor).HoldsKey(requiredKey))
+                var inv = PlayerInventory.Of(interactor);
+                if (inv.HoldsKey(requiredKey))
                 {
-                    PlayerInventory.Of(interactor).UseKey(requiredKey); // the lock keeps the key
+                    var usedKey = inv.KeySlot;
+                    bool cutsceneStarted = CutsceneDirector.Instance != null
+                        && CutsceneDirector.Instance.PlayKeyDoorUnlock(this, interactor, usedKey);
+                    inv.UseKey(requiredKey); // the lock keeps the key
                     Unlock();
-                    GameAudio.PlayAt(GameAudio.Bank != null ? GameAudio.Bank.unlockKey : null, NoticePoint);
+                    if (!cutsceneStarted)
+                        GameAudio.PlayAt(GameAudio.Bank != null ? GameAudio.Bank.unlockKey : null, NoticePoint);
                     NoiseSystem.Emit(NoticePoint, unlockNoiseRadius, NoiseType.Interaction, gameObject);
                     if (vanishOnUnlock)
                     {
-                        if (audioSource != null && audioSource.clip != null)
+                        if (!cutsceneStarted && audioSource != null && audioSource.clip != null)
                             AudioSource.PlayClipAtPoint(audioSource.clip, NoticePoint, audioSource.volume);
                         gameObject.SetActive(false);
                     }
-                    else if (audioSource != null) audioSource.Play();
+                    else if (!cutsceneStarted && audioSource != null) audioSource.Play();
                     return;
                 }
                 NoiseSystem.Emit(NoticePoint, rattleNoiseRadius, NoiseType.Interaction, gameObject);

@@ -16,7 +16,7 @@ namespace Ashcombe.Core
     /// Handles safe camera takeover (locks player input, hides HUD, holds AI, supports Space/Esc skip)
     /// and drives the Hero Prop cutscenes: Music Box Activation and Ritual Altar (Unmake Liber).
     /// </summary>
-    public class CutsceneDirector : MonoBehaviour
+    public partial class CutsceneDirector : MonoBehaviour
     {
         public static CutsceneDirector Instance { get; private set; }
         public static bool IsPlaying { get; private set; }
