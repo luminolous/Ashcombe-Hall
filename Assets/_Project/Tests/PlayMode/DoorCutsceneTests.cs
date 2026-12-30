@@ -25,6 +25,17 @@ namespace Ashcombe.Tests
             yield return new WaitForSeconds(0.35f);
         }
 
+        /// <summary>
+        /// Cutscenes advance at most 0.05 s per frame, so slow frames (the first cold load in batch mode) make them
+        /// outlast a fixed WaitForSeconds: wait for the end itself, with a real-time limit.
+        /// </summary>
+        static IEnumerator WaitForCutsceneEnd(float timeout = 30f)
+        {
+            float limit = Time.realtimeSinceStartup + timeout;
+            while (CutsceneDirector.IsPlaying && Time.realtimeSinceStartup < limit) yield return null;
+            yield return null; // objects destroyed at the end are gone next frame
+        }
+
         static Vector3 CorridorSideOf(Transform door, float dist, float y)
         {
             Vector3 a = door.position + door.forward * dist;
@@ -74,7 +85,7 @@ namespace Ashcombe.Tests
             Assert.IsTrue(p.InputLocked);
             Assert.IsNotNull(GameObject.Find("Door_VisualProxy"), "Visual proxy animates the swinging door");
 
-            yield return new WaitForSeconds(CutsceneDirector.Instance.keyDoorDuration + 0.35f);
+            yield return WaitForCutsceneEnd();
 
             Assert.IsFalse(CutsceneDirector.IsPlaying, "Cutscene finished cleanly");
             Assert.IsFalse(p.InputLocked, "Input unlocked after cutscene");
@@ -128,7 +139,7 @@ namespace Ashcombe.Tests
             Assert.IsTrue(p.InputLocked);
 
             // Wait for unlock + crimson reveal + fade + auto-teleport + fade-in
-            yield return new WaitForSeconds(CutsceneDirector.Instance.ritualDoorDuration + 1.4f);
+            yield return WaitForCutsceneEnd();
 
             Assert.IsFalse(CutsceneDirector.IsPlaying);
             Assert.IsFalse(p.InputLocked);

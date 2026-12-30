@@ -146,7 +146,7 @@ namespace Ashcombe.AI
                 // Cutscene active: freeze movement and block catches completely.
                 if (CutsceneDirector.IsPlaying)
                 {
-                    Stop();
+                    PauseMovement();
                     return;
                 }
 
@@ -159,9 +159,11 @@ namespace Ashcombe.AI
                 // Held in place (the Effigy roaring as it wakes): it can still catch, but doesn't move or decide.
                 if (Time.time < HoldUntil)
                 {
-                    Stop();
+                    PauseMovement();
                     return;
                 }
+
+                ResumeMovement();
 
                 if (m_Current.Id != GhostStateId.Chase && Suspicion.IsFull)
                 {
@@ -252,6 +254,7 @@ namespace Ashcombe.AI
                 position.z = Mathf.Clamp(position.z, c.min.z, c.max.z);
             }
             Agent.isStopped = false;
+            m_StoppedByState = false;
             Agent.updateRotation = true;
             Agent.speed = speed;
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 2f, NavMesh.AllAreas))
@@ -260,8 +263,32 @@ namespace Ashcombe.AI
                 Agent.SetDestination(position);
         }
 
+        bool m_Paused;
+        bool m_StoppedByState;
+
+        /// <summary>
+        /// Freeze in place but keep the path (cutscenes, <see cref="HoldUntil"/>). Clearing it like <see cref="Stop"/>
+        /// made <see cref="HasArrived"/> true afterwards: a Volac on its way to a wardrobe opened it from across the room.
+        /// </summary>
+        void PauseMovement()
+        {
+            m_Paused = true;
+            if (!Agent.isOnNavMesh) return;
+            Agent.isStopped = true;
+            Agent.velocity = Vector3.zero;
+        }
+
+        /// <summary>Walk on after a pause, unless the state itself had stopped.</summary>
+        void ResumeMovement()
+        {
+            if (!m_Paused) return;
+            m_Paused = false;
+            if (Agent.isOnNavMesh) Agent.isStopped = m_StoppedByState;
+        }
+
         public void Stop()
         {
+            m_StoppedByState = true;
             if (!Agent.isOnNavMesh) return;
             Agent.isStopped = true;
             Agent.ResetPath();

@@ -493,6 +493,127 @@ namespace Ashcombe.Tests
         }
 
         [UnityTest]
+        public IEnumerator KeypadReadsTheTopRowDigits()
+        {
+            yield return LoadMain();
+#if UNITY_EDITOR
+            var focus = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+#endif
+            var background = InputSystem.settings.backgroundBehavior;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            InputSystem.EnableDevice(keyboard);
+            keyboard.MakeCurrent();
+            try
+            {
+                Key[] row = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9 };
+                var codeLock = Object.FindAnyObjectByType<Ashcombe.Puzzles.CodeLock>();
+                codeLock.Door.Interact(Player.gameObject);
+                Assert.IsTrue(Ashcombe.UI.KeypadScreen.IsOpen, "keypad opens");
+                var display = Object.FindAnyObjectByType<Ashcombe.UI.KeypadScreen>().GetComponent<UIDocument>()
+                    .rootVisualElement.Q<Label>("keypad-display");
+
+                yield return Press(keyboard, Key.LeftShift);
+                Assert.AreEqual("_ _ _ _", display.text, "Shift is not a digit");
+                foreach (var digits in new[] { "1234", "5678", "90" })
+                {
+                    foreach (char c in digits) yield return Press(keyboard, row[c - '0']);
+                    Assert.AreEqual(string.Join(" ", digits.PadRight(4, '_').ToCharArray()), display.text);
+                    yield return Press(keyboard, Key.Backspace);
+                }
+
+                foreach (char c in GameState.Instance.RitualCode) yield return Press(keyboard, row[c - '0']);
+                yield return Press(keyboard, Key.Enter);
+                Assert.IsFalse(codeLock.Door.locked, "the code typed on the top row opens the door");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(keyboard);
+                InputSystem.settings.backgroundBehavior = background;
+#if UNITY_EDITOR
+                InputSystem.settings.editorInputBehaviorInPlayMode = focus;
+#endif
+            }
+        }
+
+        static IEnumerator Press(Keyboard keyboard, Key key)
+        {
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(keyboard, new KeyboardState());
+            yield return null;
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ACutsceneDoesNotLetAVolacOpenAWardrobeFromAfar()
+        {
+            yield return LoadMain();
+            var mic = Object.FindAnyObjectByType<PlayerMicrophone>();
+            if (mic != null) mic.enabled = false;
+            var eye = Object.FindObjectsByType<KamikazeEye>(FindObjectsSortMode.None).First(e => e.name == "Eye_Kitchen").GetComponent<GhostBrain>();
+            foreach (var other in Object.FindObjectsByType<GhostBrain>(FindObjectsSortMode.None))
+                if (other != eye) other.gameObject.SetActive(false);
+
+            // A wardrobe it can walk to, and a starting point 7-11 m of walking away from it.
+            var path = new UnityEngine.AI.NavMeshPath();
+            HidingSpot spot = null;
+            Vector3 start = default;
+            foreach (var s in HidingSpot.All)
+            {
+                if (!eye.Agent.CalculatePath(s.SearchPosition, path) || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                for (int i = 0; i < 48 && spot == null; i++)
+                {
+                    Vector3 p = s.SearchPosition + Quaternion.Euler(0f, i * 30f, 0f) * Vector3.forward * (6f + i / 12);
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    if (!UnityEngine.AI.NavMesh.CalculatePath(hit.position, s.SearchPosition, UnityEngine.AI.NavMesh.AllAreas, path)
+                        || path.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                    float walk = 0f;
+                    for (int c = 1; c < path.corners.Length; c++) walk += Vector3.Distance(path.corners[c - 1], path.corners[c]);
+                    if (walk < 7f || walk > 11f) continue;
+                    spot = s;
+                    start = hit.position;
+                }
+                if (spot != null) break;
+            }
+            Assert.IsNotNull(spot, "a reachable wardrobe with room to walk to it");
+
+            Place(spot.ExitPose.position, spot.transform.position);
+            spot.Interact(Player.gameObject);
+            Assert.IsTrue(Player.IsHidden);
+            eye.Agent.Warp(start);
+            typeof(GhostPerception).GetProperty("LastSeenTime").SetValue(eye.Perception, Time.time); // saw them vanish
+            eye.LastKnownPosition = spot.SearchPosition;
+            eye.BeginSearch(spot.SearchPosition, 20f, 4f, true);
+            var search = (Ashcombe.AI.States.SearchState)eye.CurrentState;
+            Assert.AreSame(spot, search.CurrentSpot, "on its way to the wardrobe");
+            yield return new WaitForSeconds(0.3f);
+
+            CutsceneDirector.Instance.PlayMusicBox(Object.FindAnyObjectByType<Ashcombe.Puzzles.MusicBox>());
+            Assert.IsTrue(CutsceneDirector.IsPlaying);
+            yield return null;
+            yield return null;
+            Vector3 held = eye.transform.position;
+            yield return new WaitForSeconds(0.5f);
+            Assert.Less(Vector3.Distance(held, eye.transform.position), 0.1f, "frozen during the cutscene");
+            CutsceneDirector.Instance.SkipCurrent();
+            while (CutsceneDirector.IsPlaying) yield return null;
+
+            // It walks the rest of the way, and only then opens the doors (the burst moves it, so measure the frame before).
+            float distance = Vector3.Distance(eye.transform.position, spot.SearchPosition);
+            Assert.Greater(distance, 3f, "still far off when the cutscene ends");
+            for (float t = 0f; t < 12f && eye.CurrentStateId != GhostStateId.Caught; t += Time.deltaTime)
+            {
+                distance = Vector3.Distance(eye.transform.position, spot.SearchPosition);
+                yield return null;
+            }
+            Assert.AreEqual(GhostStateId.Caught, eye.CurrentStateId, "it goes on to the wardrobe and finds the player");
+            Assert.Less(distance, 1.5f, "it stood at the wardrobe when it opened it");
+        }
+
+        [UnityTest]
         public IEnumerator EffigyWakingDoesNotGiveAwayAHiddenPlayer()
         {
             yield return LoadMain();
@@ -1375,7 +1496,7 @@ namespace Ashcombe.Tests
             float charge = flashlight.Charge;
             GameEvents.RaisePlayerCaught(effigy);
             yield return new WaitForSeconds(0.35f);
-            yield return new WaitForEndOfFrame();
+            yield return null; // not WaitForEndOfFrame: it never fires in batch mode
             var head = effigy.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == "Character1_Head")
                 ?? effigy.GetComponentsInChildren<Transform>().First(t => t.name.EndsWith("_Head"));
 

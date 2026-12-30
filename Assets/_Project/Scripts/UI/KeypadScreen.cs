@@ -81,11 +81,14 @@ namespace Ashcombe.UI
             var kb = Keyboard.current;
             if (kb == null) return;
             for (int i = 0; i <= 9; i++)
-                if (kb[(Key)((int)Key.Digit0 + i)].wasPressedThisFrame || kb[(Key)((int)Key.Numpad0 + i)].wasPressedThisFrame) Type(i);
+                if (kb[DigitKey(i)].wasPressedThisFrame || kb[(Key)((int)Key.Numpad0 + i)].wasPressedThisFrame) Type(i);
             if (kb.backspaceKey.wasPressedThisFrame) Clear();
             if (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) Enter();
             if (kb.escapeKey.wasPressedThisFrame || kb.tabKey.wasPressedThisFrame) Close();
         }
+
+        /// <summary>Top-row key of a digit. The Key enum runs Digit1..Digit9, Digit0 (then LeftShift), unlike the numpad.</summary>
+        static Key DigitKey(int digit) => digit == 0 ? Key.Digit0 : (Key)((int)Key.Digit1 + digit - 1);
 
         void Type(int digit)
         {
